@@ -1,0 +1,271 @@
+{
+  "name": {
+    "first": "Rahul",
+    "last": "Aher",
+    "full": "Rahul Aher"
+  },
+  "email": "rahulvijayaher@gmail.com",
+  "tagline": "Building scalable, high-performance web experiences and AI-powered products across the JavaScript ecosystem.",
+  "description": "Senior Software Engineer & AI developer crafting scalable web, enterprise, and AI-powered products with Vue, React, Node.js, and cloud-native architecture.",
+  "roles": {
+    "short": "Senior Software Engineer",
+    "detailed": "Full-Stack Engineer · AI Development · System Design"
+  },
+  "location": {
+    "based": "India",
+    "availability": "Worldwide"
+  },
+  "available": true,
+  "bio": "Senior Software Engineer with 7+ years building scalable, high-performance web and enterprise applications across the JavaScript ecosystem. I lead front-end modernization with Vue and React, architect Node.js and Spring Boot back-ends, and increasingly focus on AI development — integrating LLMs and AI-powered tooling into production products.",
+  "stats": [
+    {
+      "value": "7+",
+      "label": "Years Experience"
+    },
+    {
+      "value": "20+",
+      "label": "Projects Delivered"
+    },
+    {
+      "value": "4",
+      "label": "Companies"
+    }
+  ],
+  "skills": [
+    "AI Architect",
+    "AI Development",
+    "AI Specialist",
+    "Full-Stack Engineer",
+    "Vue.js",
+    "React.js",
+    "Next.js",
+    "Node.js",
+    "Spring Boot",
+    "Microservices",
+    "AWS Cloud",
+    "System Design"
+  ],
+  "experience": [
+    {
+      "id": 1,
+      "role": "Senior Software Development Engineer",
+      "company": "Zema Global Data Corporation",
+      "companyShort": "ZEMA GLOBAL",
+      "type": "Full-time",
+      "location": "Mumbai, India",
+      "period": "Nov 2025",
+      "periodEnd": "Present",
+      "bullets": [
+        "Leading the end-to-end migration of all legacy Vue.js products to React - redesigning component strategy, state management, and UI architecture for long-term scalability.",
+        "Adding and enhancing Spring Boot APIs wherever the legacy data layer needs bridging for new React frontend requirements.",
+        "Owning the full delivery lifecycle, from requirement analysis and architecture design through development, QA alignment, and production deployment.",
+        "Leveraging deep product knowledge across the Morningstar → EPAM → ZEMA journey to drive high-impact architectural decisions with zero client-facing disruption."
+      ],
+      "desc": "Leading migration of the entire ZEMA product suite from Vue.js to React, bridging the data layer with new Spring Boot APIs and driving the platform into its next evolution.",
+      "tech": [
+        "React.js",
+        "Vue.js",
+        "Spring Boot",
+        "TypeScript",
+        "Node.js",
+        "Microservices"
+      ]
+    },
+    {
+      "id": 2,
+      "role": "Senior Software Engineer",
+      "company": "EPAM Systems",
+      "companyShort": "EPAM",
+      "type": "Full-time",
+      "location": "Mumbai, India",
+      "period": "Oct 2024",
+      "periodEnd": "Oct 2025",
+      "bullets": [
+        "Led end-to-end development of multiple projects as the sole full-stack developer, shipping high-quality, production-ready applications on schedule.",
+        "Served as code reviewer, upholding best practices and accelerating delivery timelines through constructive feedback.",
+        "Conducted technical interviews for entry- to mid-level candidates, helping build a strong and capable engineering team.",
+        "Partnered directly with founders to align technical decisions with business goals across complex admin portals and enterprise applications."
+      ],
+      "desc": "Sole full-stack developer delivering multiple production-ready enterprise applications - reviewing code, interviewing candidates, and aligning technical decisions with business goals.",
+      "tech": [
+        "React.js",
+        "Node.js",
+        "JavaScript",
+        "REST APIs",
+        "TypeScript"
+      ]
+    },
+    {
+      "id": 3,
+      "role": "Senior Software Engineer",
+      "company": "Morningstar",
+      "companyShort": "MORNINGSTAR",
+      "type": "Full-time",
+      "location": "Mumbai, India",
+      "period": "Oct 2021",
+      "periodEnd": "Oct 2024",
+      "bullets": [
+        "Built REST APIs with Spring MVC, Hibernate, and JPA and implemented a microservices architecture to improve modularity, performance, and maintainability.",
+        "Automated critical workflows with the Quartz job scheduler, cutting manual intervention by 90% and improving operational efficiency.",
+        "Orchestrated the migration of legacy projects to Vue.js, delivering modernized, higher-performing user interfaces.",
+        "Hardened applications against SQL injection and XSS, and improved scalability with autoscaling, worker optimization, and New Relic observability - migrating critical infrastructure with zero downtime."
+      ],
+      "desc": "Built scalable Java microservices and REST APIs, automated workflows by 90% with Quartz, migrated legacy UIs to Vue.js, and hardened enterprise applications while maintaining strong client satisfaction.",
+      "tech": [
+        "Java",
+        "Spring",
+        "Hibernate",
+        "Vue.js",
+        "Microservices",
+        "AWS"
+      ]
+    },
+    {
+      "id": 4,
+      "role": "Software Developer",
+      "company": "BTS",
+      "companyShort": "BTS",
+      "type": "Full-time",
+      "location": "Mumbai, India",
+      "period": "Sep 2019",
+      "periodEnd": "Oct 2021",
+      "bullets": [
+        "Developed end-to-end components for Microsoft Advisor Workstation - a financial research, management, and reporting platform serving roughly 180,000 advisors.",
+        "Worked as a full-stack developer across Angular, Node.js, and AWS services, delivering standardized, optimized code for multiple products.",
+        "Delivered complex, time-critical applications from scratch following Agile methodologies, and resolved critical production bugs to ensure seamless functionality."
+      ],
+      "desc": "Full-stack developer on Microsoft Advisor Workstation (FinTech, ~180k advisors), building end-to-end components with Angular, Node.js, and AWS under Agile delivery.",
+      "tech": [
+        "Angular",
+        "Node.js",
+        "AWS",
+        "JavaScript",
+        "REST APIs"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": 1,
+      "title": "Taj Mahal Motion Experience",
+      "subtitle": "Cinematic 3D Web Experience",
+      "type": "Creative Web Experience",
+      "link": "http://rahul-create.vercel.app/projects/tajmahal",
+      "image": "/assets/project-tajmahal.png",
+      "tech": [
+        "Next.js",
+        "Three.js",
+        "GSAP",
+        "React Three Fiber",
+        "JavaScript"
+      ],
+      "desc": "A cinematic web experience inspired by the Taj Mahal, featuring smooth image-sequence animations, immersive scrolling interactions, and visually rich storytelling. Developed using Next.js, Three.js, and GSAP with a strong focus on performance and user engagement."
+    },
+    {
+      "id": 2,
+      "title": "ArtGenio",
+      "subtitle": "AI Prompt Marketplace & Creator Platform",
+      "type": "SaaS",
+      "link": "https://artgenio.com/",
+      "image": "/assets/project-artgenio.png",
+      "tech": [
+        "Next.js",
+        "MongoDB",
+        "NextAuth",
+        "Google Gemini API",
+        "Razorpay",
+        "PayPal"
+      ],
+      "desc": "Full-scale AI-powered marketplace for influencers and businesses. Features a subscription-based Creator Hub with 6 AI tools,Payment integration support for both international and domestic payments, scalable backend with MongoDB, and a complete admin dashboard for managing users, prompts, and analytics."
+    },
+    {
+      "id": 3,
+      "title": "EasyFolio",
+      "subtitle": "Multi-User Portfolio Platform",
+      "type": "Platform",
+      "link": "https://easyfolio.wuwb.in",
+      "image": "/assets/project-easyfolio.png",
+      "tech": [
+        "Next.js",
+        "TypeScript",
+        "Drizzle ORM",
+        "Turso (libSQL)",
+        "NextAuth",
+        "Cloudinary"
+      ],
+      "desc": "Full-stack multi-user portfolio platform enabling dynamic, database-driven portfolios with multiple themes. Role-based admin system, real-time content editing, PDF CV parsing, portfolio completion tracking."
+    },
+    {
+      "id": 4,
+      "title": "Spider-Noir",
+      "subtitle": "Cinematic 3D Web Experience",
+      "type": "Creative Web Experience",
+      "link": "http://rahul-create.vercel.app/projects/spider-noir",
+      "image": "/assets/project-spider-noir.png",
+      "tech": [
+        "Next.js",
+        "Three.js",
+        "GSAP",
+        "React Three Fiber",
+        "JavaScript"
+      ],
+      "desc": "A cinematic web experience inspired by the Spider-Noir universe, featuring smooth image-sequence animations, immersive scrolling interactions, and visually rich storytelling. Developed using Next.js, Three.js, and GSAP with a strong focus on performance and user engagement."
+    }
+  ],
+  "publications": [
+    {
+      "id": 1,
+      "title": "Building a Real-Time Multiplayer Tic Tac Toe with Next.js & Socket.IO",
+      "platform": "Medium",
+      "year": "2026",
+      "link": "https://medium.com/@rahulaher/building-a-real-time-multiplayer-tic-tac-toe-with-next-js-socket-io-open-source-fc0804a940a5",
+      "desc": "Deep dive into building a real-time multiplayer game using WebSockets and a server-authoritative architecture. Covers room-based communication, state synchronization, and handling real-time events using Socket.IO."
+    },
+    {
+      "id": 2,
+      "title": "Optimizing Node.js Performance with Clustering",
+      "platform": "Medium",
+      "year": "2025",
+      "link": "https://medium.com/@rahulaher/optimizing-node-js-performance-with-clustering-88e5a9651c9b",
+      "desc": "Explains how to improve Node.js performance using clustering to utilize multi-core systems. Covers process management, scaling strategies, and performance optimization techniques."
+    },
+    {
+      "id": 3,
+      "title": "Stripe Subscriptions Simplified with React & Node.js",
+      "platform": "Medium",
+      "year": "2024",
+      "link": "https://medium.com/@rahulaher/stripe-subscriptions-simplified-boosting-revenue-with-react-and-node-js-c3467169b5d7",
+      "desc": "Guide to implementing subscription-based payment systems with Stripe. Covers billing flows, recurring payments, and integration with full-stack applications."
+    },
+    {
+      "id": 4,
+      "title": "ArtGenio Creator Hub - Building AI-Powered Content Tools",
+      "platform": "Medium",
+      "year": "2026",
+      "link": "https://medium.com/@rahulaher/artgenio-creator-hub-197ad615f4d3",
+      "desc": "Explains the architecture and implementation of an AI-powered creator platform, including prompt generation, content tools, and integration with modern AI APIs."
+    }
+  ],
+  "socials": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/AherRahul"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/rahul-aher"
+    },
+    {
+      "label": "Medium",
+      "href": "https://medium.com/@rahulaher"
+    },
+    {
+      "label": "Instagram",
+      "href": "https://www.instagram.com/me_rahulaher"
+    },
+    {
+      "label": "YouTube",
+      "href": "https://www.youtube.com/@algoinsight"
+    }
+  ]
+}
