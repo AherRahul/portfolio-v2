@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic'
 import { FaGithub, FaLinkedinIn, FaInstagram } from 'react-icons/fa'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { gsap } from '@/lib/gsap'
+import { STEPS, goToSection } from '@/lib/sections'
 
 import profile from '@/data/profile.json'
 import content from '@/data/content.json'
@@ -42,11 +43,9 @@ export default function HeroSection() {
   const availCardRef   = useRef(null)
   const socialRef      = useRef(null)
 
+  // Jump through page.js's goTo (lib/sections.js), like the navbar links
   function handleViewProjects() {
-    const scroller = document.querySelector('main')
-    if (scroller) {
-      gsap.to(scroller, { scrollTop: 3 * window.innerHeight, duration: 1.0, ease: 'power3.inOut' })
-    }
+    goToSection(STEPS.projects)
   }
 
   useEffect(() => {

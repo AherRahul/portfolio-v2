@@ -8,18 +8,21 @@ import {
   NavigationMenuLink,
 } from '@/components/ui/navigation-menu'
 import { gsap } from '@/lib/gsap'
+import { STEPS, goToSection } from '@/lib/sections'
 import profile from '@/data/profile.json'
 import styles from '@/styles/ui/Navbar.module.css'
 import { FaBars, FaTimes } from 'react-icons/fa'
 
-// idx matches snap position in page.js (0=video,1=hero,2=about,3-4=projects,5=work-exp,6=publications,7=footer)
+// Each link jumps to a home page step. The steps come from lib/sections.js,
+// which derives them from the number of projects, so they stay right when a
+// project is added or removed (hard-coded numbers here went stale before).
 const NAV_ITEMS = [
-  { label: 'Home',         idx: 0 },
-  { label: 'About',        idx: 2 },
-  { label: 'Projects',     idx: 3 },
-  { label: 'Experience',   idx: 5 },
-  { label: 'Publications', idx: 6 },
-  { label: 'Contact',      idx: 7 },
+  { label: 'Home',         idx: STEPS.intro },
+  { label: 'About',        idx: STEPS.about },
+  { label: 'Projects',     idx: STEPS.projects },
+  { label: 'Experience',   idx: STEPS.experience },
+  { label: 'Publications', idx: STEPS.publications },
+  { label: 'Contact',      idx: STEPS.footer },
 ]
 
 function getIST() {
@@ -66,7 +69,7 @@ export default function Navbar() {
 
       const sectionIdx = Math.round(currentY / vh)
       setOnIntro(currentY < vh * 0.8)
-      setOnDark(sectionIdx >= 3)
+      setOnDark(sectionIdx >= STEPS.projects)   // projects onward are dark
 
       if (delta > 8 && !hidden.current) {
         gsap.to(headerRef.current, { y: '-100%', duration: 0.35, ease: 'power2.inOut' })
@@ -100,14 +103,7 @@ export default function Navbar() {
               <NavigationMenuItem key={label}>
                 <NavigationMenuLink
                   className={styles.navLink}
-                  onClick={() => {
-                    const scroller = document.querySelector('main')
-                    if (scroller) gsap.to(scroller, {
-                      scrollTop: idx * window.innerHeight,
-                      duration: 1.0,
-                      ease: 'power3.inOut',
-                    })
-                  }}
+                  onClick={() => goToSection(idx)}
                   style={{ cursor: 'pointer' }}
                 >
                   {label}
@@ -140,12 +136,7 @@ export default function Navbar() {
               key={label}
               className={styles.mobileNavLink}
               onClick={() => {
-                const scroller = document.querySelector('main')
-                if (scroller) gsap.to(scroller, {
-                  scrollTop: idx * window.innerHeight,
-                  duration: 1.0,
-                  ease: 'power3.inOut',
-                })
+                goToSection(idx)
                 setMenuOpen(false)
               }}
             >

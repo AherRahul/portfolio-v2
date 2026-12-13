@@ -122,7 +122,7 @@ export default function PublicationsFooterSection() {
     const isMobile = window.innerWidth < 768
 
     let renderer, vidUni, rafId, videoPlaying = false
-    let onMouseMove = () => {}, onResize = () => {}
+    let onMouseMove = () => {}, onResize = () => {}, loadFooterVideo = () => {}
 
     if (!isMobile && canvas && videoEl) {
       // ── Three.js video setup ────────────────────────────────
@@ -138,11 +138,22 @@ export default function PublicationsFooterSection() {
       const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 100)
       camera.position.z = 10
 
-      videoEl.src       = '/assets/footer-video.mp4'
       videoEl.muted     = true
       videoEl.playsInline = true
       videoEl.loop      = true
-      videoEl.preload   = 'auto'
+
+      // ── Lazy video source ──────────────────────────────────
+      // The src is NOT set here. With its src set at mount, preload='auto'
+      // pulled the whole 2.4 MB footer video on first page load, competing
+      // with the intro video. onScroll calls this once the visitor nears the
+      // footer, which still leaves seconds to buffer before the crossfade.
+      let videoRequested = false
+      loadFooterVideo = function() {
+        if (videoRequested) return
+        videoRequested = true
+        videoEl.preload = 'auto'
+        videoEl.src     = '/assets/footer-video.mp4'
+      }
 
       const vidTex = new THREE.VideoTexture(videoEl)
       vidTex.minFilter = THREE.LinearFilter
@@ -193,7 +204,9 @@ export default function PublicationsFooterSection() {
         mx.y += (mx.ty - mx.y) * 0.04
         vidMesh.position.x = mx.x * 14
         vidMesh.position.y = mx.y * -8
-        vidTex.needsUpdate = true
+        // Upload a frame only once the video has one (it has no src until the
+        // visitor nears the footer - see loadFooterVideo)
+        if (videoEl.readyState >= videoEl.HAVE_CURRENT_DATA) vidTex.needsUpdate = true
         renderer.render(scene, camera)
       }
       tick()
@@ -262,6 +275,11 @@ export default function PublicationsFooterSection() {
         gsap.set(interstitialRef.current, { opacity: interIn * (1 - interOut), pointerEvents: 'none' })
 
       } else {
+        // Start fetching the footer video once the visitor is ~1.5 screens
+        // away (around Work Experience). Runs before the crossfade below can
+        // call play(), even if the page jumps straight to the footer.
+        if (dist > -vh * 1.5) loadFooterVideo()
+
         // ── Phase 2: image shrinks full-width → centered (p 0.12 → 0.65) ──
         const imgRaw = Math.max(0, Math.min(1, (p - 0.12) / 0.53))
         const imgP   = easeInOut(imgRaw)

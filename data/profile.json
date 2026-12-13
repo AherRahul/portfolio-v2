@@ -150,7 +150,7 @@
       "title": "Taj Mahal Motion Experience",
       "subtitle": "Cinematic 3D Web Experience",
       "type": "Creative Web Experience",
-      "link": "http://rahul-create.vercel.app/projects/tajmahal",
+      "link": "/projects/tajmahal",
       "image": "/assets/project-tajmahal.png",
       "tech": [
         "Next.js",
@@ -200,7 +200,7 @@
       "title": "Spider-Noir",
       "subtitle": "Cinematic 3D Web Experience",
       "type": "Creative Web Experience",
-      "link": "http://rahul-create.vercel.app/projects/spider-noir",
+      "link": "/projects/spider-noir",
       "image": "/assets/project-spider-noir.png",
       "tech": [
         "Next.js",

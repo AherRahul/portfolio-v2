@@ -21,12 +21,14 @@ export default function VideoIntro() {
   const roleRef     = useRef(null)
   const scrollRef   = useRef(null)
   const hintRef     = useRef(null)
+  const bufferTimerRef = useRef(null)
 
   // muted state drives icon only - DOM muted property is controlled exclusively via ref
-  const [muted,    setMuted]    = useState(true)
-  const [playing,  setPlaying]  = useState(true)
-  const [showHint, setShowHint] = useState(true)
-  const [isMobile, setIsMobile] = useState(false)
+  const [muted,     setMuted]     = useState(true)
+  const [playing,   setPlaying]   = useState(true)
+  const [showHint,  setShowHint]  = useState(true)
+  const [isMobile,  setIsMobile]  = useState(false)
+  const [buffering, setBuffering] = useState(false)
 
   useEffect(() => {
     setIsMobile(window.matchMedia('(max-width: 767px)').matches)
@@ -52,7 +54,12 @@ export default function VideoIntro() {
     return () => t.kill()
   }, [])
 
-  // Unmute when screen loader is dismissed (fires inside user gesture - Safari safe)
+  // ── Start playback inside the Start click ─────────────────
+  // ScreenLoader fires 'loader-dismissed' synchronously from its click handler,
+  // so this runs inside the user gesture. Unmuting AND calling play() here is
+  // what browsers (Safari above all) need to allow sound, and the video is
+  // already running when the loader's split doors open - it no longer waits
+  // for the 1 s door animation before it even starts.
   useEffect(() => {
     function onLoaderDismissed() {
       const v = videoRef.current
@@ -60,21 +67,35 @@ export default function VideoIntro() {
       v.muted = false
       setMuted(false)
       dismissHint()
+
+      v.play().catch((err) => {
+        // Sound refused by the browser's autoplay policy: play muted instead so
+        // the intro still runs. The visitor can unmute with the sound button.
+        if (err?.name !== 'NotAllowedError') return
+        v.muted = true
+        setMuted(true)
+        v.play().catch(() => {})
+      })
     }
     window.addEventListener('loader-dismissed', onLoaderDismissed)
     return () => window.removeEventListener('loader-dismissed', onLoaderDismissed)
   }, [])
 
-  // Play video after shatter animation finishes
-  useEffect(() => {
-    function onAnimationDone() {
-      const v = videoRef.current
-      if (!v) return
-      v.play().catch(() => {})
-    }
-    window.addEventListener('loader-animation-done', onAnimationDone)
-    return () => window.removeEventListener('loader-animation-done', onAnimationDone)
-  }, [])
+  // ── Buffering spinner ─────────────────────────────────────
+  // 'waiting' fires when playback was requested but the next frames have not
+  // arrived yet. The spinner only appears if that lasts over 300 ms, so short
+  // hiccups do not flash it; 'playing' / pause / end clear it.
+  function handleWaiting() {
+    clearTimeout(bufferTimerRef.current)
+    bufferTimerRef.current = setTimeout(() => setBuffering(true), 300)
+  }
+
+  function clearBuffering() {
+    clearTimeout(bufferTimerRef.current)
+    setBuffering(false)
+  }
+
+  useEffect(() => () => clearTimeout(bufferTimerRef.current), [])
 
   // Auto-hide hint after 6 s
   useEffect(() => {
@@ -110,6 +131,7 @@ export default function VideoIntro() {
   }
 
   function handleEnded() {
+    clearBuffering()
     const main = document.querySelector('main')
     if (main && main.scrollTop < window.innerHeight * 0.4) scrollNext()
   }
@@ -117,22 +139,32 @@ export default function VideoIntro() {
   return (
     <section className={styles.section}>
 
-      {/* 1 - Blurred ambient background */}
+      {/* 1 - Blurred ambient background (desktop only, hidden on mobile in CSS).
+              A tiny 192x108 silent copy of the intro (~37 KB): under a 28px blur
+              it looks the same as the full video, which used to be downloaded
+              a second time just for this layer. */}
       <video
-        src="/assets/about-me.mp4"
+        src="/assets/about-me-ambient.mp4"
         autoPlay muted playsInline
         aria-hidden="true"
         className={styles.bgVideo}
       />
 
-      {/* 2 - Main video: static `muted` attr so React never touches the DOM property on re-renders */}
+      {/* 2 - Main video: static `muted` attr so React never touches the DOM property on re-renders.
+              poster = its first frame (~33 KB), so the section shows the picture
+              instantly instead of black while the video loads.
+              preload="auto" buffers it while the visitor is still on the loader. */}
       <video
         ref={videoRef}
         data-testid="intro-video"
         src="/assets/about-me.mp4"
+        poster="/assets/about-me-poster.webp"
+        preload="auto"
         muted playsInline
         onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
+        onPause={() => { setPlaying(false); clearBuffering() }}
+        onWaiting={handleWaiting}
+        onPlaying={clearBuffering}
         onEnded={handleEnded}
         className={styles.mainVideo}
       />
@@ -160,6 +192,13 @@ export default function VideoIntro() {
             <polygon points="29,20 56,36 29,52" fill="white" />
           </svg>
         </button>
+      )}
+
+      {/* 6b - Buffering spinner: playback was requested but frames have not arrived */}
+      {buffering && playing && (
+        <div className={styles.buffering} role="status" aria-label="Loading video">
+          <span className={styles.spinner} />
+        </div>
       )}
 
       {/* 7 - Sound hint badge (auto-fades after 6 s) */}

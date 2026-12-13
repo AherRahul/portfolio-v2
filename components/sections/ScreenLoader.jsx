@@ -1,11 +1,23 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import { gsap } from '@/lib/gsap'
 import styles from '@/styles/sections/ScreenLoader.module.css'
 
+// ── Hydration flag ────────────────────────────────────────────
+// The loader is server-rendered, so the Start button is visible before React
+// has attached its click handler. On a slow connection a click in that window
+// was silently lost and the loader just stayed up. useSyncExternalStore gives
+// false on the server and during hydration, then true once React is in control.
+const noopSubscribe = () => () => {}
+
+function useHydrated() {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false)
+}
+
 export default function ScreenLoader({ onDismiss }) {
   const overlayRef = useRef(null)
+  const ready = useHydrated()
 
   function handleStart() {
     window.dispatchEvent(
@@ -97,11 +109,15 @@ export default function ScreenLoader({ onDismiss }) {
         RAHUL AHER
       </p>
 
+      {/* Disabled (and labelled "Loading") until the page is interactive,
+          so a click can never land on a button with no handler yet */}
       <button
         className={styles.startBtn}
         onClick={handleStart}
+        disabled={!ready}
+        aria-busy={!ready}
       >
-        Start
+        {ready ? 'Start' : 'Loading'}
       </button>
     </div>
   )
