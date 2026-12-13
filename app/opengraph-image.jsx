@@ -251,7 +251,8 @@ export default function Image() {
             letterSpacing: 2,
           }}
         >
-          rahul-create.vercel.app
+          {/* The bare host of SITE_URL, e.g. rahulaher.vercel.app */}
+          {new URL(SITE_URL).host}
         </div>
       </div>
     ),
