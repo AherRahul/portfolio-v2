@@ -66,7 +66,9 @@ Replace the files in `public/assets/` with your own:
 
 | File                   | Used in                   | Description                            |
 | ---------------------- | ------------------------- | -------------------------------------- |
-| `about-me.mp4`         | Video Intro               | Full-screen intro video (ambient + main)|
+| `about-me.mp4`         | Video Intro               | Full-screen intro video (main)         |
+| `about-me-ambient.mp4` | Video Intro (desktop)     | Tiny silent copy for the blurred background |
+| `about-me-poster.webp` | Video Intro               | First frame, shown until the video plays |
 | `hero.png`             | Hero Section              | Your portrait photo                    |
 | `about.webp`           | About Section, OG Image   | Secondary photo used in about and SEO  |
 | `work-experience.webp` | Work Experience           | Background image for experience section|
@@ -74,6 +76,21 @@ Replace the files in `public/assets/` with your own:
 | `footer-mobile.webp`   | Footer Section (mobile)   | Static background image for mobile     |
 | `footer-video.mp4`     | Footer Section (desktop)  | Looping background video for footer    |
 | `project-*.png`        | Projects Section          | One image per project in profile.json  |
+
+When you replace the intro video, regenerate its two companions and keep the
+`faststart` flag (it puts the video's index at the front so playback can begin
+before the whole file has downloaded):
+
+```bash
+# main intro video: H.264, index at the front
+ffmpeg -i my-intro.mp4 -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart about-me.mp4
+# tiny silent copy for the blurred background
+ffmpeg -i about-me.mp4 -vf scale=192:108 -c:v libx264 -crf 30 -an -movflags +faststart about-me-ambient.mp4
+# poster: the first frame
+ffmpeg -i about-me.mp4 -frames:v 1 -c:v libwebp -quality 80 about-me-poster.webp
+```
+
+The same `-movflags +faststart` applies to `footer-video.mp4`.
 
 ## Deployment
 

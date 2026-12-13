@@ -226,6 +226,37 @@
   100% { transform: scaleY(1); opacity: 0; }
 }
 
+/* ── Buffering spinner ──────────────────────── */
+/* Shown over the poster/video only while playback waits for data. */
+.buffering {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.9);
+  /* soft shadow keeps the white ring readable on bright video frames */
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.55));
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2.4s; }
+}
+
 @media (max-width: 767px) {
   .heroContent { padding: 0 1.5rem; }
   .name        { font-size: clamp(2.8rem, 11vw, 5rem); }

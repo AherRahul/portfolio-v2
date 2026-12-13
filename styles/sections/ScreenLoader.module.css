@@ -144,6 +144,24 @@
   transform: scaleX(1);
 }
 
+/* Not interactive yet (page still hydrating): dimmed, no hover fill */
+
+.startBtn:disabled {
+  opacity: 0.45;
+
+  cursor: progress;
+}
+
+.startBtn:disabled:hover {
+  color: var(--accent);
+
+  transform: translate3d(0,0,0);
+}
+
+.startBtn:disabled:hover::after {
+  transform: scaleX(0);
+}
+
 /* Split Layers */
 
 .splitTop,

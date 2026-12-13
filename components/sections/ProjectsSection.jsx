@@ -141,6 +141,9 @@ export default function ProjectsSection() {
                 ref={el => { bgRefs.current[i] = el }}
                 className={styles.slideBg}
               >
+                {/* No priority/preload: this section is 3 screens below the
+                    intro, and a preloaded image here competed with the intro
+                    video and the page's JavaScript on first load. */}
                 <Image
                   src={proj.image}
                   alt={proj.title}
@@ -148,7 +151,6 @@ export default function ProjectsSection() {
                   quality={100}
                   sizes="100vw"
                   className={styles.slideImg}
-                  priority={i === 0}
                 />
                 <div className={styles.slideOverlayLeft}   aria-hidden />
                 <div className={styles.slideOverlayBottom} aria-hidden />
