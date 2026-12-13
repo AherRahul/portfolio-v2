@@ -46,9 +46,11 @@ const VID_FRAG = `
   varying vec2 vUv;
   void main() {
     vec2 uv = vUv;
+    // Cover-fit the video. On screens wider than the video, the extra height
+    // is cropped from the BOTTOM (not both ends), so the head stays in frame.
     if (uCanvasAspect > uVideoAspect) {
       float s = uVideoAspect / uCanvasAspect;
-      uv.y = (vUv.y - 0.5) * s + 0.5;
+      uv.y = 1.0 - (1.0 - vUv.y) * s;
     } else {
       float s = uCanvasAspect / uVideoAspect;
       uv.x = (vUv.x - 0.5) * s + 0.5;
@@ -121,21 +123,23 @@ export default function PublicationsFooterSection() {
 
     const isMobile = window.innerWidth < 768
 
-    let renderer, vidUni, rafId, videoPlaying = false
-    let onMouseMove = () => {}, onResize = () => {}, loadFooterVideo = () => {}
+    let renderer, vidUni, rafId, videoPlaying = false, resizeObserver = null
+    let onMouseMove = () => {}, loadFooterVideo = () => {}
+    let disposed = false
+    // Goes 0 → 1 once the footer video has a frame to show. onScroll
+    // multiplies the crossfade by it, so the photo stays until then.
+    const videoReveal = { value: 0 }
 
     if (!isMobile && canvas && videoEl) {
       // ── Three.js video setup ────────────────────────────────
-      const W = sticky.offsetWidth
-      const H = sticky.offsetHeight
-
+      // Sizes are not set here - fitToSticky() below sets them, now and on
+      // every resize.
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false })
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-      renderer.setSize(W, H)
       renderer.setClearColor(0x000000, 0)
 
       const scene  = new THREE.Scene()
-      const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 100)
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
       camera.position.z = 10
 
       videoEl.muted     = true
@@ -145,8 +149,9 @@ export default function PublicationsFooterSection() {
       // ── Lazy video source ──────────────────────────────────
       // The src is NOT set here. With its src set at mount, preload='auto'
       // pulled the whole 2.4 MB footer video on first page load, competing
-      // with the intro video. onScroll calls this once the visitor nears the
-      // footer, which still leaves seconds to buffer before the crossfade.
+      // with the intro video. onScroll calls this as soon as the visitor
+      // leaves the intro: the intro video is loaded by then, and the footer
+      // is still several screens away.
       let videoRequested = false
       loadFooterVideo = function() {
         if (videoRequested) return
@@ -163,19 +168,29 @@ export default function PublicationsFooterSection() {
         uVideo:       { value: vidTex },
         uOpacity:     { value: 0 },
         uVideoAspect: { value: 16 / 9 },
-        uCanvasAspect: { value: W / H },
+        uCanvasAspect: { value: 16 / 9 },
       }
       videoEl.addEventListener('loadedmetadata', () => {
         if (videoEl.videoWidth && videoEl.videoHeight)
           vidUni.uVideoAspect.value = videoEl.videoWidth / videoEl.videoHeight
       }, { once: true })
+
+      // Fade the video in once it has a frame. A fast jump to the footer
+      // (navbar "Contact") can arrive before that; without this the photo
+      // would fade out into an empty canvas.
+      videoEl.addEventListener('loadeddata', () => {
+        if (disposed) return
+        gsap.to(videoReveal, { value: 1, duration: 0.8, ease: 'sine.inOut', onUpdate: onScroll })
+      }, { once: true })
+
       const vidMat = new THREE.ShaderMaterial({
         uniforms: vidUni,
         vertexShader: VID_VERT,
         fragmentShader: VID_FRAG,
         transparent: true,
       })
-      const vidMesh = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.08, H * 1.08), vidMat)
+      // A 1×1 plane, scaled to the screen by fitToSticky()
+      const vidMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), vidMat)
       vidMesh.position.z = 1
       scene.add(vidMesh)
 
@@ -187,16 +202,27 @@ export default function PublicationsFooterSection() {
       }
       sticky.addEventListener('mousemove', onMouseMove)
 
-      onResize = function() {
+      // ── Fit to the sticky box ───────────────────────────────
+      // The renderer, camera, plane and the shader's canvas aspect must all
+      // describe the SAME size. The plane used to keep its first-load size
+      // while the aspect updated, so any later size change (devtools, window
+      // resize, browser zoom, a tablet toolbar) stretched the video. The
+      // ResizeObserver also catches size changes that fire no window 'resize'.
+      function fitToSticky() {
         const w = sticky.offsetWidth
         const h = sticky.offsetHeight
+        if (!w || !h) return
         renderer.setSize(w, h)
         camera.left   = -w / 2; camera.right  = w / 2
         camera.top    =  h / 2; camera.bottom = -h / 2
         camera.updateProjectionMatrix()
+        // 8% bigger than the screen, so the mouse parallax never shows an edge
+        vidMesh.scale.set(w * 1.08, h * 1.08, 1)
         vidUni.uCanvasAspect.value = w / h
       }
-      window.addEventListener('resize', onResize)
+      fitToSticky()
+      resizeObserver = new ResizeObserver(fitToSticky)
+      resizeObserver.observe(sticky)
 
       function tick() {
         rafId = requestAnimationFrame(tick)
@@ -205,7 +231,7 @@ export default function PublicationsFooterSection() {
         vidMesh.position.x = mx.x * 14
         vidMesh.position.y = mx.y * -8
         // Upload a frame only once the video has one (it has no src until the
-        // visitor nears the footer - see loadFooterVideo)
+        // visitor leaves the intro - see loadFooterVideo)
         if (videoEl.readyState >= videoEl.HAVE_CURRENT_DATA) vidTex.needsUpdate = true
         renderer.render(scene, camera)
       }
@@ -275,10 +301,9 @@ export default function PublicationsFooterSection() {
         gsap.set(interstitialRef.current, { opacity: interIn * (1 - interOut), pointerEvents: 'none' })
 
       } else {
-        // Start fetching the footer video once the visitor is ~1.5 screens
-        // away (around Work Experience). Runs before the crossfade below can
-        // call play(), even if the page jumps straight to the footer.
-        if (dist > -vh * 1.5) loadFooterVideo()
+        // Start fetching the footer video once the visitor leaves the intro.
+        // Runs before the crossfade below can call play().
+        if (scroller.scrollTop > 0) loadFooterVideo()
 
         // ── Phase 2: image shrinks full-width → centered (p 0.12 → 0.65) ──
         const imgRaw = Math.max(0, Math.min(1, (p - 0.12) / 0.53))
@@ -305,9 +330,14 @@ export default function PublicationsFooterSection() {
         const xfadeRaw = Math.max(0, Math.min(1, (p - 0.65) / 0.27))
         const xfade    = 0.5 - 0.5 * Math.cos(Math.PI * xfadeRaw)
 
-        gsap.set(imageWrapRef.current, { width: w, x: centerX, opacity: 1 - xfade })
-        vidUni.uOpacity.value = xfade
+        // Hold the photo until the video has a frame (videoReveal 0 → 1)
+        const shown = xfade * videoReveal.value
 
+        gsap.set(imageWrapRef.current, { width: w, x: centerX, opacity: 1 - shown })
+        vidUni.uOpacity.value = shown
+
+        // play() follows the scroll, not the reveal: iOS Safari loads no
+        // video data until play() is called, so it must not wait for a frame
         if (xfade > 0.04 && !videoPlaying) {
           videoPlaying = true
           videoEl.play().catch(() => {})
@@ -335,7 +365,9 @@ export default function PublicationsFooterSection() {
       if (rafId) cancelAnimationFrame(rafId)
       scroller.removeEventListener('scroll', onScroll)
       sticky.removeEventListener('mousemove', onMouseMove)
-      window.removeEventListener('resize', onResize)
+      if (resizeObserver) resizeObserver.disconnect()
+      disposed = true
+      gsap.killTweensOf(videoReveal)
       if (renderer) renderer.dispose()
     }
   }, [])
