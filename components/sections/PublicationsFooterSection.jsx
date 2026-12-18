@@ -7,13 +7,14 @@ import * as THREE from 'three'
 import { gsap } from '@/lib/gsap'
 import { STEPS, watchSection } from '@/lib/sections'
 import { useFitToBox } from '@/lib/useFitToBox'
+import { useIsPhone } from '@/lib/useIsPhone'
 import DigitalPresence from '@/components/sections/DigitalPresence'
 import AlgoInsightArticles from '@/components/sections/AlgoInsightArticles'
 import WorkWithMe from '@/components/sections/WorkWithMe'
 import {
   FaGithub, FaLinkedinIn, FaMedium, FaInstagram, FaYoutube, FaEnvelope,
 } from 'react-icons/fa'
-import { FiArrowUpRight, FiChevronDown } from 'react-icons/fi'
+import { FiArrowUpRight } from 'react-icons/fi'
 import profile from '@/data/profile.json'
 import content from '@/data/content.json'
 import styles from '@/styles/sections/PublicationsFooterSection.module.css'
@@ -112,7 +113,10 @@ export default function PublicationsFooterSection() {
   // hold them (from 768 px up; on phones the block grows instead)
   useFitToBox(pubBodyRef, pubFitRef)
 
-  // image-only interstitial
+  // "Work with me": from 768 px up the interstitial inside the pinned part,
+  // faded in and out by the scroll; on phones its own section in the flow,
+  // always fully shown
+  const isPhone         = useIsPhone()
   const interstitialRef = useRef(null)
 
   // footer
@@ -299,8 +303,8 @@ export default function PublicationsFooterSection() {
       const vh   = window.innerHeight
       // getBoundingClientRect is reliable regardless of offsetParent chain or navbar
       const dist = -wrapper.getBoundingClientRect().top
-      // Phones: the publications block is in the flow above the pinned part,
-      // as tall as its content. From 768 px up it is pinned over it (0 here).
+      // Phones: the publications block is an ordinary block, as tall as its
+      // content. From 768 px up it is pinned over the part below (0 here).
       const pubH = isMobile ? pubContentRef.current.offsetHeight : 0
 
       // Entry: play pub animation when section first enters view (on phones,
@@ -312,81 +316,72 @@ export default function PublicationsFooterSection() {
         setImageLeft()
       }
 
-      // 2 screens of travel: from 768 px up, from the top of the 300vh
-      // wrapper; on phones, from when the pinned part starts rising in below
-      // the publications block (with a one-screen block both are the same)
-      const p = Math.max(0, Math.min(1, (dist - pubH + (isMobile ? vh : 0)) / (2 * vh)))
+      // Phones: nothing else follows the scroll. Work with me and the footer
+      // are ordinary screens below the publications, always fully shown.
+      // (They used to fade in and out over the pinned photo, which left
+      // Work with me readable for barely a fifth of a screen of scrolling.)
+      if (isMobile) return
 
-      // ── Phase 1: pub text fades out (from 768 px up) ──────
-      // Desktop: p 0 → 0.28. On phones the block simply scrolls away.
-      if (!isMobile) {
-        const pubFade = 1 - Math.max(0, Math.min(1, p / 0.28))
-        gsap.set(pubContentRef.current, { opacity: pubFade, pointerEvents: pubFade > 0.05 ? 'auto' : 'none' })
-      }
+      // 2 screens of travel, from the top of the 300vh wrapper
+      const p = Math.max(0, Math.min(1, dist / (2 * vh)))
+
+      // ── Phase 1: pub text fades out (p 0 → 0.28) ──────────
+      const pubFade = 1 - Math.max(0, Math.min(1, p / 0.28))
+      gsap.set(pubContentRef.current, { opacity: pubFade, pointerEvents: pubFade > 0.05 ? 'auto' : 'none' })
 
       const vw = window.innerWidth
 
-      if (isMobile) {
-        // footer-mobile.webp static background - interstitial fades between pub and footer
-        const interIn  = Math.max(0, Math.min(1, (p - 0.28) / 0.17))
-        const interOut = Math.max(0, Math.min(1, (p - 0.60) / 0.12))
-        gsap.set(interstitialRef.current, { autoAlpha: interIn * (1 - interOut) })
+      // Start fetching the footer video once the visitor leaves the intro.
+      // Runs before the crossfade below can call play().
+      if (scroller.scrollTop > 0) loadFooterVideo()
 
-      } else {
-        // Start fetching the footer video once the visitor leaves the intro.
-        // Runs before the crossfade below can call play().
-        if (scroller.scrollTop > 0) loadFooterVideo()
+      // ── Phase 2: image shrinks full-width → centered (p 0.12 → 0.65) ──
+      const imgRaw = Math.max(0, Math.min(1, (p - 0.12) / 0.53))
+      const imgP   = easeInOut(imgRaw)
 
-        // ── Phase 2: image shrinks full-width → centered (p 0.12 → 0.65) ──
-        const imgRaw = Math.max(0, Math.min(1, (p - 0.12) / 0.53))
-        const imgP   = easeInOut(imgRaw)
+      // Image stays full-width (full-bleed background) through this phase
+      const startW  = vw
+      const endW    = vw
+      const w       = startW + imgP * (endW - startW)
+      const centerX = imgP * (vw - w) / 2
 
-        // Image stays full-width (full-bleed background) through this phase
-        const startW  = vw
-        const endW    = vw
-        const w       = startW + imgP * (endW - startW)
-        const centerX = imgP * (vw - w) / 2
-
-        // Dark overlay fades as image shrinks
-        if (imageOverlayRef.current) {
-          gsap.set(imageOverlayRef.current, { opacity: 1 - imgP })
-        }
-
-        // ── Interstitial: fade in after pub, fade out before crossfade ──
-        const interIn  = Math.max(0, Math.min(1, (p - 0.25) / 0.15))
-        // autoAlpha: also hidden (visibility) at 0, so its buttons can't be
-        // reached by Tab or clicked while it is invisible
-        const interOut = Math.max(0, Math.min(1, (p - 0.54) / 0.14))
-        gsap.set(interstitialRef.current, { autoAlpha: interIn * (1 - interOut) })
-
-        // ── Phase 3: sine-eased crossfade image → video (p 0.65 → 0.92) ──
-        // Sine ease: both curves share same t so they are perceptually matched
-        const xfadeRaw = Math.max(0, Math.min(1, (p - 0.65) / 0.27))
-        const xfade    = 0.5 - 0.5 * Math.cos(Math.PI * xfadeRaw)
-
-        // Hold the photo until the video has a frame (videoReveal 0 → 1)
-        const shown = xfade * videoReveal.value
-
-        gsap.set(imageWrapRef.current, { width: w, x: centerX, opacity: 1 - shown })
-        vidUni.uOpacity.value = shown
-
-        // play() follows the scroll, not the reveal: iOS Safari loads no
-        // video data until play() is called, so it must not wait for a frame
-        if (xfade > 0.04 && !videoPlaying) {
-          videoPlaying = true
-          videoEl.play().catch(() => {})
-        } else if (xfade <= 0.04 && videoPlaying) {
-          videoPlaying = false
-          videoEl.pause()
-          videoEl.currentTime = 0
-        }
+      // Dark overlay fades as image shrinks
+      if (imageOverlayRef.current) {
+        gsap.set(imageOverlayRef.current, { opacity: 1 - imgP })
       }
 
-      // ── Footer text fades in ──────────────────────────────
-      // Mobile: p 0.72 → 0.92 | Desktop: p 0.75 → 1.0
-      const footerStart = isMobile ? 0.72 : 0.75
-      const footerRange = isMobile ? 0.20 : 0.25
-      const footerFade = Math.max(0, Math.min(1, (p - footerStart) / footerRange))
+      // ── Interstitial: fade in after pub, fade out before crossfade ──
+      const interIn  = Math.max(0, Math.min(1, (p - 0.25) / 0.15))
+      // autoAlpha: also hidden (visibility) at 0, so its buttons can't be
+      // reached by Tab or clicked while it is invisible
+      const interOut = Math.max(0, Math.min(1, (p - 0.54) / 0.14))
+      gsap.set(interstitialRef.current, { autoAlpha: interIn * (1 - interOut) })
+
+      // ── Phase 3: sine-eased crossfade image → video (p 0.65 → 0.92) ──
+      // Sine ease: both curves share same t so they are perceptually matched
+      const xfadeRaw = Math.max(0, Math.min(1, (p - 0.65) / 0.27))
+      const xfade    = 0.5 - 0.5 * Math.cos(Math.PI * xfadeRaw)
+
+      // Hold the photo until the video has a frame (videoReveal 0 → 1)
+      const shown = xfade * videoReveal.value
+
+      gsap.set(imageWrapRef.current, { width: w, x: centerX, opacity: 1 - shown })
+      vidUni.uOpacity.value = shown
+
+      // play() follows the scroll, not the reveal: iOS Safari loads no
+      // video data until play() is called, so it must not wait for a frame
+      if (xfade > 0.04 && !videoPlaying) {
+        videoPlaying = true
+        videoEl.play().catch(() => {})
+      } else if (xfade <= 0.04 && videoPlaying) {
+        videoPlaying = false
+        videoEl.pause()
+        videoEl.currentTime = 0
+      }
+
+      // ── Footer text fades in (p 0.75 → 1.0) ───────────────
+      // On phones it is always shown (the phone CSS)
+      const footerFade = Math.max(0, Math.min(1, (p - 0.75) / 0.25))
       gsap.set(footerContentRef.current, { opacity: footerFade, pointerEvents: footerFade > 0.05 ? 'auto' : 'none' })
     }
 
@@ -469,10 +464,22 @@ export default function PublicationsFooterSection() {
         </div>
       </div>
 
-      {/* The pinned part: image, interstitial, footer. data-step marks where
-          the interstitial starts, for phones (lib/sections.js), where the
-          publications block above it has no fixed height. */}
-      <div ref={stickyRef} className={styles.sticky} data-step={STEPS.interstitial}>
+      {/* ── Phones: Work with me (step 6) as its own section ──
+             As tall as it needs and always fully shown: nothing here
+             follows the scroll. Dark like the publications, so the photo
+             shows once, behind the footer below. data-step marks where it
+             starts (lib/sections.js). */}
+      {isPhone && (
+        <section className={styles.phoneWork} data-step={STEPS.interstitial}>
+          <WorkWithMe />
+        </section>
+      )}
+
+      {/* The pinned part: image, interstitial, footer. On phones it is the
+          footer screen alone, and data-step marks where it starts there
+          (lib/sections.js), since the blocks above it have no fixed height.
+          From 768 px up the steps are whole screens and need no marker. */}
+      <div ref={stickyRef} className={styles.sticky} data-step={isPhone ? STEPS.footer : STEPS.interstitial}>
 
         {/* ── Video canvas (footer background - desktop) ── */}
         <canvas ref={canvasRef} className={styles.glCanvas} />
@@ -509,16 +516,19 @@ export default function PublicationsFooterSection() {
         </div>
 
         {/* ── Interstitial: "Work with me" over the photo (step 6) ──
+               From 768 px up (phones have their own section above).
                Faded in and out with autoAlpha (onScroll), so while it is
                hidden it can't be tabbed to or clicked. */}
-        <div ref={interstitialRef} className={styles.interstitial}>
-          <WorkWithMe />
+        {!isPhone && (
+          <div ref={interstitialRef} className={styles.interstitial}>
+            <WorkWithMe />
 
-          <div className={styles.interstitialBottom} aria-hidden>
-            <span className={styles.interScrollText}>{content.interstitial.continueLabel}</span>
-            <span className={styles.interScrollLine} />
+            <div className={styles.interstitialBottom} aria-hidden>
+              <span className={styles.interScrollText}>{content.interstitial.continueLabel}</span>
+              <span className={styles.interScrollLine} />
+            </div>
           </div>
-        </div>
+        )}
 
         {/* ── Radial vignette (footer phase) ── */}
         <div className={styles.vignetteOverlay} aria-hidden />
@@ -557,10 +567,6 @@ export default function PublicationsFooterSection() {
                   </Fragment>
                 )
               })}
-            </div>
-            <div className={styles.mobileScrollHint} aria-hidden>
-              <FiChevronDown size={18} />
-              <span className={styles.mobileScrollText}>Scroll to explore</span>
             </div>
           </div>
 

@@ -11,7 +11,7 @@ import WorkExperienceSection from '@/components/sections/WorkExperienceSection'
 import PublicationsFooterSection from '@/components/sections/PublicationsFooterSection'
 import ScreenLoader from '@/components/sections/ScreenLoader'
 import Cursor from '@/components/ui/Cursor'
-import { TOTAL_STEPS, SECTION_GOTO_EVENT, stepTop, currentStep } from '@/lib/sections'
+import { TOTAL_STEPS, SECTION_GOTO_EVENT, stepTop, currentStep, isPhoneLayout } from '@/lib/sections'
 
 // One step = one screen of scroll. The step map (which step is which section)
 // lives in lib/sections.js (steps 0..7).
@@ -68,6 +68,12 @@ export default function Home() {
     }
 
     function onWheel(e) {
+      // The phone layout (below 768 px) scrolls natively with a wheel too:
+      // its sections are as tall as their content, and a whole-section jump
+      // per wheel tick skipped everything below the first screen of a tall
+      // one (a narrow window, or DevTools' device mode). Checked per event,
+      // so it follows the window being resized across 768 px.
+      if (isPhoneLayout()) return
       e.preventDefault()
       if (busyRef.current) return
       goTo(idxRef.current + (e.deltaY > 0 ? 1 : -1))
@@ -90,8 +96,9 @@ export default function Home() {
       goTo(e.detail.step, { force: true })
     }
 
-    // Phones (< 768 px) keep native scrolling, which simply stops at the
-    // footer. Wider touch screens step one section per swipe, like a wheel.
+    // Phones (< 768 px) keep native scrolling (touch and wheel), which
+    // simply stops at the footer. Wider touch screens step one section per
+    // swipe, like a wheel.
     const isMobile = window.matchMedia('(max-width: 767px)').matches
 
     el.addEventListener('wheel', onWheel, { passive: false })
