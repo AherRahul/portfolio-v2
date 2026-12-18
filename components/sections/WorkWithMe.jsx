@@ -4,8 +4,9 @@ import content from '@/data/content.json'
 import styles from '@/styles/sections/WorkWithMe.module.css'
 
 // ── Work with me ──────────────────────────────────────────────
-// The screen between the publications and the footer, over the photo
-// (PublicationsFooterSection.jsx fades it in and out with the scroll):
+// The screen between the publications and the footer. From 768 px up it is
+// over the photo, and PublicationsFooterSection.jsx fades it in and out with
+// the scroll; on phones it is an ordinary section, always shown:
 //   left  - what Rahul is open to, where he works from, and two ways to
 //           get in touch: set up a call, or email
 //   right - how he works, three short points
