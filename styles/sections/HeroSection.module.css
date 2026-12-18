@@ -13,21 +13,6 @@
   overflow: hidden;
 }
 
-/* ─── Photo ─────────────────────────────────────────────── */
-.photo {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: 55%;
-  z-index: 1;
-}
-
-.photoImg {
-  object-fit: cover;
-  object-position: center top;
-}
-
 /* ─── Social Sidebar ─────────────────────────────────────── */
 .socialSidebar {
   position: absolute;
@@ -91,202 +76,70 @@
   text-transform: uppercase;
 }
 
-/* ─── Left Content Column ────────────────────────────────── */
-.content {
+/* ─── Left: Photo Column ─────────────────────────────────── */
+/* The cutout stands on the bottom edge of the section, so the place
+   where the photo itself ends (below the crossed arms) is never seen. */
+.photoCol {
   position: absolute;
-  left: 4rem;
-  top: 15vh;
-  z-index: 3;
+  left: 2.75rem;
+  bottom: 0;
+  width: calc(42% - 2.75rem);
+  height: 100%;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  gap: 4rem;
-  cursor: default;
-  --hero-name-size: clamp(4rem, 8vw, 9rem);
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
 }
 
-.greeting {
-  display: flex;
-  flex-direction: column;
-  gap: 0.05rem;
+.photo {
+  position: relative;
+  /* Sized from the smaller of width and height so the figure never
+     outgrows its column on wide screens or the screen on short ones. */
+  width: min(34vw, 54vh);
+  aspect-ratio: 904 / 1464;
 }
 
-.greetText {
-  font-family: var(--font-display), sans-serif;
-  font-size: 0.9rem;
-  font-weight: 400;
-  color: var(--text-dark);
-  line-height: 1.3;
-  letter-spacing: 0.01em;
+.photoImg {
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 1.5rem 2.5rem rgba(30, 27, 75, 0.35));
 }
 
-.roleText {
-  font-family: var(--font-display), sans-serif;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--accent);
-  line-height: 1.3;
-  letter-spacing: 0.01em;
-}
-
-/* ─── Name Block ─────────────────────────────────────────── */
-.nameBlock {
-  display: flex;
-  flex-direction: column;
-  line-height: 0.88;
-}
-
-.name {
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--hero-name-size);
-  font-weight: 800;
-  color: var(--text-dark);
-  letter-spacing: -0.02em;
-  line-height: 0.9;
-  white-space: nowrap;
-}
-
-/* ─── Tag Pills ──────────────────────────────────────────── */
-.pills {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.8rem;
-}
-
-.pill {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 9999px;
-  padding: 0.65rem 1.5rem;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  flex: 1;
-  text-align: center;
-}
-
-.pillDot {
-  width: 4px;
-  height: 4px;
+/* Soft light behind the figure: lifts the blue shirt off the indigo */
+.photoGlow {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 135%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
   border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.28) 42%,
+    rgba(255, 255, 255, 0) 68%
+  );
 }
 
-/* ─── View Projects Button ───────────────────────────────── */
-.viewBtn {
+.availBadge {
+  position: absolute;
+  left: 4%;
+  bottom: 12vh;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  background: var(--accent);
-  color: #ffffff;
-  font-family: var(--font-display), sans-serif;
-  font-size: 0.875rem;
-  font-weight: 700;
-  padding: 0.65rem 1.6rem;
-  border-radius: 9999px;
-  border: none;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  align-self: flex-start;
-  letter-spacing: 0.01em;
-}
-
-.viewBtn:hover {
-  background: var(--accent-hover);
-}
-
-.viewBtn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* ─── Stats Row ──────────────────────────────────────────── */
-.stats {
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  margin-top: 0.4rem;
-}
-
-.statCard {
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  border-radius: 0.75rem;
+  gap: 0.5rem;
   padding: 0.55rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.05rem;
-  min-width: 6rem;
-}
-
-.statValue {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0.6rem 1.6rem rgba(30, 27, 75, 0.22);
   font-family: var(--font-display), sans-serif;
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--accent);
-  line-height: 1.2;
-}
-
-.statLabel {
-  font-size: 0.6rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: 0.025em;
-  line-height: 1.3;
-}
-
-/* ─── Cards Column ───────────────────────────────────────── */
-.cardsCol {
-  position: absolute;
-  left: 51%;
-  top: 22vh;
-  width: clamp(210px, 19vw, 295px);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.taglineCard,
-.availCard {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 1rem;
-  padding: 1rem 1.2rem;
-}
-
-.taglineText {
-  font-family: var(--font-display), sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-dark);
-  line-height: 1.45;
-  margin-bottom: 0.45rem;
-}
-
-.taglineAccent {
-  color: var(--accent);
-}
-
-.freelanceNote {
-  font-size: 0.7rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  line-height: 1.4;
-}
-
-.availHeader {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.35rem;
+  white-space: nowrap;
 }
 
 .availDot {
@@ -294,72 +147,484 @@
   height: 8px;
   border-radius: 50%;
   background: var(--status-available);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
   flex-shrink: 0;
 }
 
-.availStatus {
+/* ─── Right: Content Column ──────────────────────────────── */
+.content {
+  position: absolute;
+  left: 42%;
+  right: 3.5rem;
+  top: 12vh;
+  bottom: 3.5vh;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: default;
+  min-width: 0;
+}
+
+/* The column itself. HeroSection.jsx shrinks it (CSS zoom) when it is
+   taller than .content, so it always fits the screen. */
+.fit {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.7rem, 1.9vh, 1.35rem);
+  min-width: 0;
+}
+
+.greeting {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
   font-family: var(--font-display), sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: clamp(0.85rem, 1vw, 1rem);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.greetText {
+  font-weight: 500;
   color: var(--text-dark);
 }
 
-.locationLine {
-  font-size: 0.66rem;
-  font-weight: 600;
+.greetRule {
+  width: 2rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.roleText {
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+
+.name {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(3rem, 5.8vw, 6.75rem);
+  font-weight: 800;
+  color: var(--text-dark);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.tagline {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1rem, 1.35vw, 1.4rem);
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.35;
+  max-width: 44rem;
+  /* No one-word last line */
+  text-wrap: pretty;
+}
+
+.taglineAccent {
+  color: var(--accent-hover);
+}
+
+.bio {
+  font-size: clamp(0.8rem, 0.95vw, 0.98rem);
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.6;
+  max-width: 50rem;
+}
+
+/* ─── Details Panel ──────────────────────────────────────── */
+.panel {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 1.1rem;
+  box-shadow: 0 1rem 2.5rem rgba(30, 27, 75, 0.16);
+  padding: clamp(0.8rem, 1.7vh, 1.2rem) clamp(1rem, 1.5vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.65rem, 1.5vh, 1rem);
+  max-width: 62rem;
+}
+
+.panelLabel {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+  margin-bottom: 0.5rem;
+}
+
+/* Quick facts */
+.facts {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr 1fr 1.1fr;
+  gap: 0 1.25rem;
+}
+
+.fact {
+  min-width: 0;
+  padding-left: 0.8rem;
+  border-left: 2px solid rgba(var(--accent-rgb), 0.35);
+}
+
+.factLabel {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--text-muted);
-  letter-spacing: 0.03em;
-  line-height: 1.7;
 }
 
-/* ─── Responsive: Mobile < 768px ────────────────────────── */
-@media (max-width: 767px) {
-  .section {
-    height: 100svh;
-    min-height: -webkit-fill-available;
-  }
-
-  .socialSidebar { display: none; }
-  .cardsCol      { display: none; }
-
-  .content {
-    left: 1.25rem;
-    top: 5rem;
-    gap: 0.5rem;
-    max-width: 58vw;
-    --hero-name-size: clamp(2rem, 8.5vw, 3.5rem);
-  }
-
-  .name { white-space: normal; }
-
-  .photo {
-    width: 72%;
-    height: 72svh;
-    top: auto;
-    bottom: 0;
-    right: 0;
-  }
-
-  .stats       { gap: 0.35rem; flex-wrap: wrap; }
-  .statCard    { padding: 0.4rem 0.7rem; min-width: 4.5rem; }
-  .statValue   { font-size: 0.82rem; }
-  .statLabel   { font-size: 0.52rem; }
-  .pills       { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.4rem; }
-  .pill        { font-size: 0.62rem; padding: 0.32rem 0.5rem; text-align: center; white-space: normal; flex: unset; }
-  .pillDot     { display: none; }
-  .viewBtn     { font-size: 0.78rem; padding: 0.55rem 1.2rem; }
+.factValue {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(0.85rem, 1vw, 1.05rem);
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.3;
+  margin-top: 0.15rem;
 }
 
-@media (max-width: 374px) {
-  .photo   { width: 75%; height: 65svh; }
-  .content { top: 4.5rem; max-width: 60vw; }
+.factNote {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* Career journey: a four-stop line, newest first */
+.journey,
+.stack {
+  padding-top: clamp(0.65rem, 1.5vh, 1rem);
+  border-top: 1px solid rgba(var(--accent-rgb), 0.16);
+}
+
+.journeyList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr 0.8fr;
+  margin: 0;
+  padding: 0;
+}
+
+.journeyItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.85rem 0.9rem 0 0;
+  min-width: 0;
+}
+
+/* The line that joins the stops */
+.journeyItem::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 2px;
+  background: rgba(var(--accent-rgb), 0.25);
+}
+
+.journeyDot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+}
+
+.journeyNow .journeyDot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.2);
+}
+
+.journeyPeriod {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--accent-hover);
+  letter-spacing: 0.02em;
+}
+
+.journeyCompany {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(0.78rem, 0.9vw, 0.95rem);
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.25;
+}
+
+.journeyRole {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* Core stack */
+.stackList {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+}
+
+.stackItem {
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  border-radius: 9999px;
+  padding: 0.28rem 0.75rem;
+  white-space: nowrap;
+}
+
+/* ─── Actions + Stats ────────────────────────────────────── */
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  max-width: 62rem;
+}
+
+.viewBtn,
+.mailBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+/* On the deep indigo at the bottom of the gradient a white button reads best */
+.viewBtn {
+  background: #ffffff;
+  color: var(--accent-hover);
+  border: 1px solid #ffffff;
+  box-shadow: 0 0.6rem 1.6rem rgba(30, 27, 75, 0.25);
+}
+
+.viewBtn:hover {
+  transform: translateY(-2px);
+}
+
+.mailBtn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.mailBtn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.viewBtn:focus-visible,
+.mailBtn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.stats {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.statCard {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0.75rem;
+  padding: 0.45rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.statValue {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.statLabel {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+  letter-spacing: 0.025em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* ─── Laptops (under 1700px wide): keep the last row on one line ─── */
+/* The email stays one tap away as an icon, and the navbar has "Email me". */
+@media (min-width: 768px) and (max-width: 1699px) {
+  .mailText { display: none; }
+  .mailBtn  { padding: 0.75rem 0.9rem; font-size: 1rem; }
+  .statCard:nth-child(4) { display: none; }
+}
+
+/* ─── Laptop heights (under 900px tall): tighter spacing ─── */
+@media (min-width: 768px) and (max-height: 900px) {
+  .content { top: 10.5vh; bottom: 2.5vh; }
+  .fit     { gap: 0.7rem; }
+  .name    { font-size: clamp(2.8rem, 5vw, 4.6rem); }
+  .panel   { gap: 0.6rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .journey,
+  .stack   { padding-top: 0.6rem; }
+  .availBadge { bottom: 8vh; }
+}
+
+/* ─── Short screens (under 690px tall): the stack has its own section ─── */
+@media (min-width: 768px) and (max-height: 690px) {
+  .stack { display: none; }
 }
 
 /* ─── Responsive: Tablet 768–1023px ─────────────────────── */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .content     { left: 3rem; top: 18vh; max-width: 40vw; --hero-name-size: clamp(3rem, 7vw, 6rem); }
-  .photo       { width: 55%; }
-  .cardsCol    { left: 43%; top: 22vh; width: clamp(175px, 18vw, 240px); }
   .socialSidebar { width: 2.25rem; }
-  .name        { white-space: normal; }
+  .photoCol      { left: 2.25rem; width: calc(36% - 2.25rem); }
+  .photo         { width: min(33vw, 54vh); }
+  .availBadge    { display: none; }
+  .content       { left: 37%; right: 1.5rem; }
+  .name          { font-size: clamp(2.6rem, 6.4vw, 4rem); }
+  .facts         { grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; }
+  .journeyList   { grid-template-columns: 1fr 1fr; gap: 0.7rem 0; }
+  .stats         { margin-left: 0; flex-wrap: wrap; }
+  .bio           { display: none; }
+}
+
+/* ─── Responsive: Mobile < 768px ────────────────────────── */
+/* A portrait poster. Name and tagline at the top, the photo large and
+   centred behind, and a bottom sheet over his lower half: the four facts,
+   the buttons, then the stats in one row. The journey and stack have
+   their own sections further down the page. */
+@media (max-width: 767px) {
+  /* Phones: at least one screen, taller if the content needs it - the page
+     scrolls natively there (lib/sections.js). Not sticky: a sticky section
+     taller than the screen would hide its own bottom under the next one. */
+  .section {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .socialSidebar,
+  .bio,
+  .journey,
+  .stack,
+  .availBadge { display: none; }
+
+  /* Photo: centred, standing on the bottom edge, head clear of the sheet */
+  .photoCol {
+    left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .photo     { width: min(84vw, 41svh); }
+  .photoGlow { top: 2%; width: 125%; }
+
+  /* In the flow, so the section grows with it */
+  .content {
+    position: relative;
+    inset: auto;
+    min-height: 100svh;
+    padding: 4.6rem 1.1rem 1.1rem;
+    justify-content: flex-start;
+  }
+
+  /* Fills the screen, so the sheet can sit at the bottom */
+  .fit {
+    flex: 1;
+    gap: 0.55rem;
+  }
+
+  .greeting  { font-size: 0.8rem; gap: 0.5rem; }
+  .greetRule { width: 1.25rem; }
+  .name      { font-size: clamp(2.6rem, 13.5vw, 3.6rem); }
+  .tagline   { font-size: 0.9rem; line-height: 1.4; }
+
+  /* Bottom sheet. More solid than on desktop, the photo is right behind it. */
+  .panel {
+    margin-top: auto;
+    padding: 0.8rem 0.9rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  .facts {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 0.65rem 0.9rem;
+  }
+
+  .fact      { padding-left: 0.65rem; }
+  .factLabel { font-size: 0.55rem; }
+  .factValue { font-size: 0.82rem; }
+  .factNote  { font-size: 0.66rem; }
+
+  /* Buttons: View Projects takes the row, the mail icon sits beside it */
+  .actions  { gap: 0.5rem; }
+  .viewBtn  { flex: 1; justify-content: center; font-size: 0.85rem; padding: 0.7rem 1rem; }
+  .mailBtn  { padding: 0.7rem 0.85rem; font-size: 1rem; background: rgba(255, 255, 255, 0.22); }
+  .mailText { display: none; }
+
+  /* Stats: one row of four under the buttons */
+  .stats {
+    margin-left: 0;
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: 0.8fr 0.9fr 0.8fr 1.3fr;
+    gap: 0.4rem;
+  }
+
+  .statCard {
+    padding: 0.4rem 0.5rem;
+    align-items: center;
+    text-align: center;
+    background: rgba(30, 27, 75, 0.35);
+    border-color: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    min-width: 0;
+  }
+
+  .statValue { font-size: 0.86rem; }
+  .statLabel { font-size: 0.5rem; white-space: normal; }
+}
+
+/* Phones: three stats fit the row cleanly, the fourth repeats the role line */
+@media (max-width: 767px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .statCard:nth-child(4) { display: none; }
+}
+
+/* Short phones: drop the small second line of each fact so the sheet
+   stays below his face */
+@media (max-width: 767px) and (max-height: 700px) {
+  .factNote { display: none; }
+  .facts    { grid-template-columns: 1fr 1fr; }
+  .tagline  { font-size: 0.84rem; }
 }

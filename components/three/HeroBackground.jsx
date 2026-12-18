@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { STEPS, watchSection } from '@/lib/sections'
 
 function makeSprite() {
   const c = document.createElement('canvas')
@@ -129,7 +130,7 @@ export default function HeroBackground() {
     timer.update(performance.now())
 
     // ── RAF ───────────────────────────────────────────────
-    let raf
+    let raf = 0
     function tick() {
       raf = requestAnimationFrame(tick)
       timer.update(performance.now())
@@ -160,7 +161,20 @@ export default function HeroBackground() {
 
       renderer.render(scene, camera)
     }
-    tick()
+
+    // Draw only while the hero can be seen: AlgoInsight covers it from
+    // step 2, and a canvas drawing underneath the other sections kept the
+    // GPU busy and made their scrolling stutter
+    function start() {
+      if (raf) return
+      timer.update(performance.now())   // the first delta after a pause is small
+      tick()
+    }
+    function stop() {
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
+    const unwatch = watchSection(STEPS.hero, STEPS.about, (on) => (on ? start() : stop()))
 
     // ── Resize ────────────────────────────────────────────
     const ro = new ResizeObserver(() => {
@@ -172,7 +186,8 @@ export default function HeroBackground() {
     ro.observe(mount)
 
     return () => {
-      cancelAnimationFrame(raf)
+      unwatch()
+      stop()
       ro.disconnect()
       section?.removeEventListener('mousemove', onMove)
       g1.dispose(); g2.dispose()

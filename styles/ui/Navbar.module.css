@@ -117,6 +117,20 @@
 @media (max-width: 767px) {
   .hamburger { display: flex; }
   .emailBtn  { display: none; }
+
+  /* Phone sections are taller than the screen, so text scrolls under the
+     bar: a frosted backdrop keeps the menu button readable over it.
+     The intro video keeps the bare bar. */
+  .header:not(.introMode) {
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+    transition: background-color 0.3s ease;
+  }
+
+  .header.darkMode:not(.introMode) {
+    background: rgba(8, 8, 11, 0.72);
+  }
 }
 
 .mobileMenu {

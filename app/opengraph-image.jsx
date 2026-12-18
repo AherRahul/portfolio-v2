@@ -4,7 +4,12 @@ import profile from '@/data/profile.json'
 
 export const runtime = 'edge'
 
-export const alt = 'Rahul Aher | Full Stack Developer'
+export const alt = `${profile.name.full} | ${profile.roles.short}`
+
+// The card says what the site says: the tagline, the three roles and the
+// headline stats all come from profile.json
+const TAGS = profile.roles.detailed.split(' · ')
+const STATS = profile.stats.map((s) => [s.value, s.label])
 
 export const size = {
   width: 1200,
@@ -119,15 +124,14 @@ export default function Image() {
           {/* DESCRIPTION */}
           <div
             style={{
-              fontSize: 24,
-              lineHeight: 1.5,
+              fontSize: 22,
+              lineHeight: 1.45,
               color: '#9d9d9d',
-              maxWidth: 540,
-              marginBottom: 34,
+              maxWidth: 560,
+              marginBottom: 30,
             }}
           >
-            Building scalable, high-performance web and AI-powered
-            applications across the JavaScript ecosystem.
+            {profile.tagline}
           </div>
 
           {/* TAGS */}
@@ -139,12 +143,7 @@ export default function Image() {
               flexWrap: 'wrap',
             }}
           >
-            {[
-              'AI Architect',
-              'Full-Stack',
-              'Vue · React',
-              'Node.js',
-            ].map((tag) => (
+            {TAGS.map((tag) => (
               <div
                 key={tag}
                 style={{
@@ -169,11 +168,7 @@ export default function Image() {
               gap: 32,
             }}
           >
-            {[
-              ['7+', 'Years'],
-              ['20+', 'Projects'],
-              ['AI + FS', 'Specialist'],
-            ].map(([value, label]) => (
+            {STATS.map(([value, label]) => (
               <div
                 key={label}
                 style={{

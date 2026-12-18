@@ -8,17 +8,16 @@ import {
   NavigationMenuLink,
 } from '@/components/ui/navigation-menu'
 import { gsap } from '@/lib/gsap'
-import { STEPS, goToSection } from '@/lib/sections'
+import { STEPS, goToSection, currentStep } from '@/lib/sections'
 import profile from '@/data/profile.json'
 import styles from '@/styles/ui/Navbar.module.css'
 import { FaBars, FaTimes } from 'react-icons/fa'
 
-// Each link jumps to a home page step. The steps come from lib/sections.js,
-// which derives them from the number of projects, so they stay right when a
-// project is added or removed (hard-coded numbers here went stale before).
+// Each link jumps to a home page step. The steps come from lib/sections.js
+// (hard-coded numbers here went stale before).
 const NAV_ITEMS = [
   { label: 'Home',         idx: STEPS.intro },
-  { label: 'About',        idx: STEPS.about },
+  { label: 'AlgoInsight',  idx: STEPS.about },
   { label: 'Projects',     idx: STEPS.projects },
   { label: 'Experience',   idx: STEPS.experience },
   { label: 'Publications', idx: STEPS.publications },
@@ -67,7 +66,9 @@ export default function Navbar() {
       const currentY = scroller.scrollTop ?? window.scrollY
       const delta    = currentY - lastY.current
 
-      const sectionIdx = Math.round(currentY / vh)
+      // currentStep reads real positions on phones, where sections are as
+      // tall as their content (lib/sections.js)
+      const sectionIdx = scroller === window ? 0 : currentStep(scroller)
       setOnIntro(currentY < vh * 0.8)
       setOnDark(sectionIdx >= STEPS.projects)   // projects onward are dark
 

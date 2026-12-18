@@ -1,347 +1,712 @@
-/* ── Section ─────────────────────────────────── */
+/* ─── Section ───────────────────────────────────────────── */
+/* One screen, dark (the navbar switches to its dark style from here on). */
 .section {
   position: sticky;
   top: 0;
   height: 100vh;
   z-index: 4;
-  background: #0d0d0d;
   overflow: hidden;
+  background: #0b0b0f;
+  color: #fff;
+  isolation: isolate;
 }
 
-/* ── Top bar ─────────────────────────────────── */
-.topBar {
+/* ─── Background: drifting colour + faint grid ──────────── */
+/* No filter: a blur over the moving blobs made the browser re-blur the
+   whole screen on every frame. The gradients fade out on their own, and
+   each blob is its own layer, so the drift runs on the GPU compositor.
+   (The old 0.75 opacity of the group is folded into the colours.) */
+.aurora {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(4rem, 7vh, 5rem) clamp(1.5rem, 5vw, 4.5rem) 0;
+  inset: 0;
+  z-index: -2;
   pointer-events: none;
 }
 
-.sectionLabel {
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.viewAllBtn {
+.aurora span {
   position: absolute;
-  left: 50%;
-  top: clamp(3.6rem, 6.7vh, 4.7rem);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: 2.35rem;
-  padding: 0 0.95rem;
-  border: 1px solid rgba(var(--accent-rgb), 0.38);
-  border-radius: 6px;
-  background: rgba(var(--accent-rgb), 0.1);
-  color: var(--accent);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  transition:
-    background 0.22s ease,
-    border-color 0.22s ease,
-    color 0.22s ease,
-    transform 0.22s ease;
-}
-
-.viewAllBtn:hover {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #000;
-  transform: translateX(-50%) translateY(-1px);
-}
-
-.counter {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-}
-
-.cCur { color: #fff; font-weight: 700; }
-.cSep { color: rgba(255, 255, 255, 0.22); }
-.cTot { color: rgba(255, 255, 255, 0.28); }
-
-/* ── Horizontal track ────────────────────────── */
-.track {
-  display: flex;
-  height: 100vh;
+  border-radius: 50%;
   will-change: transform;
-  position: relative;
-  z-index: 1;
+  animation: drift 22s ease-in-out infinite alternate;
 }
 
-/* ── Single slide ────────────────────────────── */
-.slide {
-  width: 100vw;
-  height: 100vh;
-  flex-shrink: 0;
-  position: relative;
-  overflow: hidden;
+.aurora span:nth-child(1) {
+  left: -10%;
+  top: -25%;
+  width: 55vw;
+  height: 55vw;
+  background: radial-gradient(circle,
+    rgba(var(--accent-rgb), 0.36), rgba(var(--accent-rgb), 0.16) 35%, transparent 70%);
 }
 
-/* ── Slide background ────────────────────────── */
-.slideBg {
+.aurora span:nth-child(2) {
+  right: -15%;
+  bottom: -35%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle,
+    rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.07) 35%, transparent 70%);
+  animation-duration: 28s;
+  animation-direction: alternate-reverse;
+}
+
+.aurora span:nth-child(3) {
+  left: 35%;
+  top: 30%;
+  width: 35vw;
+  height: 35vw;
+  background: radial-gradient(circle,
+    rgba(244, 114, 182, 0.12), rgba(244, 114, 182, 0.05) 35%, transparent 70%);
+  animation-duration: 34s;
+}
+
+/* Out of sight: every loop inside freezes (aurora, shimmer, covers), so
+   the browser stops repainting a section nobody can see. ProjectsSection.jsx
+   sets data-live while any of it is on screen. !important because the
+   covers' own animation shorthands would otherwise set it back to running. */
+.section:not([data-live]) *,
+.section:not([data-live]) *::before,
+.section:not([data-live]) *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(6vw, 4vh, 0) scale(1.12); }
+  100% { transform: translate3d(-4vw, 8vh, 0) scale(0.94); }
+}
+
+.gridBg {
   position: absolute;
   inset: 0;
-  z-index: 0;
-}
-
-.slideImg {
-  object-fit: cover;
-  object-position: center 20%;
-}
-
-.slideOverlayLeft {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    108deg,
-    rgba(4, 4, 4, 0.96) 0%,
-    rgba(4, 4, 4, 0.65) 42%,
-    rgba(4, 4, 4, 0.28) 100%
-  );
-  z-index: 1;
-}
-
-.slideOverlayBottom {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(4, 4, 4, 0.97) 0%,
-    rgba(4, 4, 4, 0.45) 40%,
-    transparent 65%
-  );
-  z-index: 2;
-}
-
-.slideVignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 65% 45%, transparent 30%, rgba(0, 0, 0, 0.55) 100%);
-  z-index: 2;
-}
-
-/* ── Decorative slide number ─────────────────── */
-.slideNum {
-  position: absolute;
-  right: clamp(1.5rem, 5vw, 4rem);
-  bottom: clamp(5rem, 9vh, 8rem);
-  font-size: clamp(5rem, 12vw, 11rem);
-  font-weight: 900;
-  color: rgba(255, 255, 255, 0.03);
-  line-height: 1;
-  letter-spacing: -0.05em;
-  z-index: 2;
+  z-index: -1;
   pointer-events: none;
-  user-select: none;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
 }
 
-/* ── Slide content ───────────────────────────── */
-.slideContent {
+/* The room the layout has, below the navbar */
+.inner {
   position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: grid;
-  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
-  align-items: flex-end;
-  padding:
-    clamp(5rem, 9vh, 8rem)
-    clamp(1.5rem, 5vw, 4.5rem)
-    clamp(4.5rem, 8vh, 7rem);
-  gap: clamp(1.5rem, 3vw, 3.5rem);
-  overflow: hidden;
-  will-change: transform, opacity;
-}
-
-/* ── Left: identity ──────────────────────────── */
-.slideLeft {
+  left: clamp(1.5rem, 4vw, 3.5rem);
+  right: clamp(1.5rem, 4vw, 3.5rem);
+  top: 10.5vh;
+  bottom: 4vh;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  min-width: 0;
+  gap: clamp(0.9rem, 2.2vh, 1.5rem);
 }
 
-.meta {
+/* ─── Heading row ───────────────────────────────────────── */
+.head {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.55rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
 }
 
-.typeTag {
-  font-size: var(--text-small);
+.kicker {
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.1);
-  border: 1px solid rgba(var(--accent-rgb), 0.25);
-  padding: 0.18rem 0.52rem;
-  border-radius: 4px;
+  color: var(--accent-on-dark);
+  margin: 0 0 0.4rem;
 }
 
 .title {
-  font-size: clamp(2.2rem, 5.5vw, 5rem);
-  font-weight: 900;
-  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 0.92;
+  line-height: 1;
   margin: 0;
-  text-transform: uppercase;
-  overflow-wrap: break-word;
-  word-break: break-word;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.28em;
 }
 
-.subtitle {
-  font-size: var(--text-small);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.36);
-  margin: 0;
-  letter-spacing: 0.06em;
+/* Each word rises out of its own mask */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
-/* ── Live demo button ────────────────────────── */
-.liveBtn {
+.word {
+  display: inline-block;
+}
+
+/* The last word carries a slow gradient shimmer */
+.mask:last-child .word {
+  background: linear-gradient(90deg, #fff 0%, var(--accent-on-dark) 35%, #fff 70%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50%      { background-position: 0% 0; }
+}
+
+.headSide {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.note {
+  max-width: 22rem;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.allBtn {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #000;
-  font-size: 0.62rem;
+  flex-shrink: 0;
+  padding: 0.65rem 1.2rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.03);
+  color: #fff;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-decoration: none;
-  width: fit-content;
-  margin-top: 0.4rem;
-  transition: background 0.2s, transform 0.2s;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.liveBtn:hover {
-  background: var(--accent-hover, #4f46e5);
-  transform: translateY(-1px);
+.allBtn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0.6rem 1.8rem rgba(var(--accent-rgb), 0.45);
 }
 
-/* ── Right: desc + stack ─────────────────────── */
-.slideRight {
+.allBtn svg {
+  transition: transform 0.3s ease;
+}
+
+.allBtn:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ─── Grid: 3 x 2, filling the rest of the screen ───────── */
+.grid {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ─── Card ──────────────────────────────────────────────── */
+/* --rx / --ry tilt, --lift rise, --tx / --ty picture drift and
+   --mx / --my spotlight position are set from ProjectsSection.jsx. */
+.card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0px;
+  --tx: 0px;
+  --ty: 0px;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  min-width: 0;
+  height: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: inherit;
+  text-decoration: none;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+  will-change: transform;
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.4s ease;
+}
+
+.card:hover {
+  border-color: rgba(165, 180, 252, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 1.6rem 3rem -1.2rem rgba(var(--accent-rgb), 0.55),
+    0 0 0 1px rgba(165, 180, 252, 0.08);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 3px;
+}
+
+/* Spotlight under the mouse */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    22rem circle at var(--mx) var(--my),
+    rgba(165, 180, 252, 0.16),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+/* Border that lights up near the mouse */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    16rem circle at var(--mx) var(--my),
+    rgba(199, 210, 254, 0.95),
+    rgba(var(--accent-rgb), 0.4) 35%,
+    transparent 60%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.card:hover::before,
+.card:hover::after {
+  opacity: 1;
+}
+
+/* ─── Card picture ──────────────────────────────────────── */
+/* The cover takes whatever height the text leaves */
+.media {
+  position: relative;
+  flex: 1;
+  min-height: 4.5rem;
   overflow: hidden;
 }
 
-.desc {
-  font-size: var(--text-body);
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.52);
+/* zoom: GSAP entrance scale; drift: mouse drift + hover zoom */
+.zoom,
+.drift {
+  position: absolute;
+  inset: 0;
+}
+
+.drift {
+  transform: translate3d(var(--tx), var(--ty), 0);
+  scale: 1.06;
+  transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover .drift {
+  scale: 1.13;
+}
+
+/* A sweep of light across the picture on hover */
+.drift::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.16) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  transition: transform 0s;
+}
+
+.card:hover .drift::after {
+  transform: translateX(120%);
+  transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Fade from the picture into the text */
+.media::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 35%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(11, 11, 15, 0.55));
+}
+
+.num {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.6rem;
+  z-index: 3;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  transition: color 0.3s ease;
+}
+
+.card:hover .num {
+  color: #fff;
+}
+
+/* ─── Card text ─────────────────────────────────────────── */
+.body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: clamp(0.7rem, 1.4vh, 1rem) clamp(0.85rem, 1.2vw, 1.15rem);
+  padding-right: 3rem;
+}
+
+.type {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-on-dark);
+}
+
+.name {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1rem, 1.3vw, 1.3rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   margin: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 5;
-  -webkit-box-orient: vertical;
 }
 
-.stack {
+/* Underline that draws in on hover */
+.name span {
+  background: linear-gradient(90deg, var(--accent-on-dark), var(--accent)) no-repeat left bottom / 0% 2px;
+  padding-bottom: 2px;
+  transition: background-size 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover .name span {
+  background-size: 100% 2px;
+}
+
+.sub {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.chips {
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 0.3rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
 }
 
-.tag {
-  font-size: var(--text-small);
+.chips li {
+  font-size: 0.66rem;
   font-weight: 600;
-  padding: 0.2rem 0.52rem;
-  border-radius: 4px;
-  background: rgba(var(--accent-rgb), 0.08);
-  color: var(--accent);
-  border: 1px solid rgba(var(--accent-rgb), 0.18);
-  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(var(--accent-rgb), 0.16);
+  border: 1px solid rgba(165, 180, 252, 0.22);
+  border-radius: 9999px;
+  padding: 0.16rem 0.6rem;
   white-space: nowrap;
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 
-/* ── Bottom progress ─────────────────────────── */
-.bottomUI {
+.card:hover .chips li {
+  background: rgba(var(--accent-rgb), 0.28);
+  border-color: rgba(165, 180, 252, 0.4);
+}
+
+/* Corner arrow: fills and turns on hover */
+.arrow {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  padding: 0 clamp(1.5rem, 5vw, 4.5rem) clamp(1.2rem, 2.5vh, 2rem);
-  pointer-events: none;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.progressTrack {
-  height: 2px;
-  background: rgba(255, 255, 255, 0.07);
+.arrow svg {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.progressBar {
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(to right, var(--accent), #a5b4fc);
-  transform: scaleX(0);
-  transform-origin: left center;
-  will-change: transform;
+.card:hover .arrow {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 1.2rem rgba(var(--accent-rgb), 0.7);
 }
 
-/* ── Mobile ──────────────────────────────────── */
+.card:hover .arrow svg {
+  transform: rotate(45deg);
+}
+
+/* ─── Laptop heights: drop the chips, the cards stay tidy ── */
+@media (min-width: 768px) and (max-height: 760px) {
+  .chips { display: none; }
+  .note  { display: none; }
+}
+
+@media (min-width: 768px) and (max-height: 620px) {
+  .sub { display: none; }
+}
+
+/* ─── Tablet: 2 x 3 ─────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  .note  { display: none; }
+  .chips { display: none; }
+}
+
+/* ─── Phone-only parts, hidden on wider screens ─────────── */
+.desc,
+.cta,
+.deckNav {
+  display: none;
+}
+
+/* ─── Phone: a swipeable deck ──────────────────────────── */
+/* One large card at a time, the next one peeking at the right edge.
+   ProjectsSection.jsx moves the track (.grid) with GSAP on swipe. */
 @media (max-width: 767px) {
-  .topBar {
-    align-items: flex-start;
+  /* Phones: at least one screen, taller if a card needs it - the page
+     scrolls natively there (lib/sections.js). Not sticky: a sticky section
+     taller than the screen would hide its own bottom under the next one. */
+  .section {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
   }
 
-  .viewAllBtn {
-    top: clamp(3.35rem, 6vh, 4rem);
-    min-height: 2.1rem;
-    padding: 0 0.7rem;
-    font-size: 0.56rem;
+  /* In the flow, so the section grows with it. The deck still fills the
+     screen when the cards are shorter than it. */
+  .inner {
+    position: relative;
+    inset: auto;
+    min-height: 100svh;
+    padding: 4.4rem 1.1rem 1.25rem;
+    gap: 0.85rem;
   }
 
-  .viewAllBtn span {
-    max-width: 6.5rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .head   { align-items: flex-end; gap: 0.75rem; }
+  .kicker { margin-bottom: 0.25rem; }
+  .title  { font-size: 1.85rem; }
+  .note   { display: none; }
+  .allBtn { padding: 0.5rem 0.85rem; font-size: 0.7rem; }
+
+  /* The track: one row, sideways only, vertical moves go to the page */
+  .grid {
+    display: flex;
+    grid-template-columns: none;
+    grid-template-rows: none;
+    gap: 0.75rem;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .item {
+    flex: 0 0 86%;
+    height: 100%;
+    opacity: 0.45;
+    scale: 0.94;
+    transition: opacity 0.45s ease, scale 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .item.current {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .card {
+    border-radius: 1.1rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Pictures can't be dragged out of the deck */
+  .card img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  /* The picture takes the room the text leaves, never less than this */
+  .media { min-height: 11rem; }
+
+  .body {
+    gap: 0.3rem;
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .type { font-size: 0.58rem; }
+  .name { font-size: 1.25rem; }
+  .sub  { font-size: 0.78rem; }
+
+  /* The whole description: the card grows instead of cutting it off */
+  .desc {
+    display: block;
+    margin: 0.15rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.66);
+  }
+
+  .chips    { margin-top: 0.3rem; }
+  .chips li { font-size: 0.62rem; }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+    padding: 0.55rem 1rem;
+    border-radius: 9999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    box-shadow: 0 0.5rem 1.4rem rgba(var(--accent-rgb), 0.4);
+  }
+
+  .arrow { display: none; }
+
+  /* Controls under the deck */
+  .deckNav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .deckBtn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+
+  .deckBtn:active {
+    background: rgba(var(--accent-rgb), 0.35);
+  }
+
+  .deckBtn:disabled {
+    opacity: 0.3;
+  }
+
+  .dots {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* Each dot keeps a 24px tap area around a small visible mark */
+  .dot {
+    position: relative;
+    width: 0.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .dot::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 0.5rem;
+    transform: translateY(-50%);
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.28);
+    transition: background 0.3s ease;
+  }
+
+  .dotOn {
+    width: 1.6rem;
+  }
+
+  .dotOn::before {
+    background: var(--accent-on-dark);
+  }
+
+  .counter {
+    font-family: var(--font-display), sans-serif;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.5);
     white-space: nowrap;
   }
 
-  .slideContent {
-    grid-template-columns: 1fr;
-    align-items: flex-end;
-    gap: 1rem;
+  .counter b {
+    color: #fff;
+  }
+}
+
+/* Short phones: a smaller heading. The text stays - the section grows. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .title { font-size: 1.6rem; }
+}
+
+/* ─── Reduced motion: nothing drifts or shimmers ────────── */
+@media (prefers-reduced-motion: reduce) {
+  .aurora span,
+  .mask:last-child .word {
+    animation: none;
   }
 
-  .slideRight { display: none; }
-  .title      { font-size: 1.8rem; }
-  .slideNum   { font-size: 5rem; bottom: 5rem; }
-}
-
-/* ── Mobile landscape / small tablet ────────── */
-@media (min-width: 480px) and (max-width: 767px) {
-  .slideRight { display: flex; }
-  .slideContent { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
-  .desc { font-size: 0.88rem; }
-}
-
-/* ── Tablet ──────────────────────────────────── */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .slideContent { grid-template-columns: minmax(0, 45%) minmax(0, 1fr); }
-  .title { font-size: 2.6rem; }
+  .drift,
+  .drift::after,
+  .name span {
+    transition: none;
+  }
 }

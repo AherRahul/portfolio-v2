@@ -5,16 +5,16 @@ import { gsap } from '@/lib/gsap'
 import Navbar from '@/components/ui/Navbar'
 import VideoIntro from '@/components/sections/VideoIntro'
 import HeroSection from '@/components/sections/HeroSection'
-import AboutSection from '@/components/sections/AboutSection'
+import AlgoInsightSection from '@/components/sections/AlgoInsightSection'
 import ProjectsSection from '@/components/sections/ProjectsSection'
 import WorkExperienceSection from '@/components/sections/WorkExperienceSection'
 import PublicationsFooterSection from '@/components/sections/PublicationsFooterSection'
 import ScreenLoader from '@/components/sections/ScreenLoader'
 import Cursor from '@/components/ui/Cursor'
-import { TOTAL_STEPS, SECTION_GOTO_EVENT } from '@/lib/sections'
+import { TOTAL_STEPS, SECTION_GOTO_EVENT, stepTop, currentStep } from '@/lib/sections'
 
 // One step = one screen of scroll. The step map (which step is which section)
-// lives in lib/sections.js; with 4 projects there are steps 0..10.
+// lives in lib/sections.js (steps 0..7).
 const TOTAL = TOTAL_STEPS
 
 export default function Home() {
@@ -47,8 +47,11 @@ export default function Home() {
     // page already sits exactly on that step.
     function goTo(idx, { force = false } = {}) {
       if (idx < 0 || idx >= TOTAL) return
+      // One screen per step from 768 px up; on phones the step's real
+      // position, since sections there are as tall as their content
+      const target = stepTop(idx, el)
       if (force) {
-        if (Math.abs(el.scrollTop - idx * window.innerHeight) < 2) return
+        if (Math.abs(el.scrollTop - target) < 2) return
       } else if (idx === idxRef.current || busyRef.current) {
         return
       }
@@ -57,7 +60,7 @@ export default function Home() {
       busyRef.current = true
       tweenRef.current?.kill()
       tweenRef.current = gsap.to(el, {
-        scrollTop: idx * window.innerHeight,
+        scrollTop: target,
         duration: 1.0,
         ease: 'power3.inOut',
         onComplete: () => { setTimeout(() => { busyRef.current = false }, 600) },
@@ -79,7 +82,7 @@ export default function Home() {
     }
 
     function onScroll() {
-      idxRef.current = Math.round(el.scrollTop / window.innerHeight)
+      idxRef.current = currentStep(el)
     }
 
     // Navbar links / CTA buttons (goToSection in lib/sections.js)
@@ -124,7 +127,7 @@ export default function Home() {
         <div>
           <VideoIntro />
           <HeroSection />
-          <AboutSection />
+          <AlgoInsightSection />
           <ProjectsSection />
           <WorkExperienceSection />
           <PublicationsFooterSection />

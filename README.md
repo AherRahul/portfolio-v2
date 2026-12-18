@@ -43,8 +43,8 @@ All personal information lives in `data/profile.json`. Open that file and update
 | `name`           | Your full name, shown across all sections           |
 | `email`          | Contact email used in footer and CTA buttons        |
 | `tagline`        | One-line professional tagline shown in the hero     |
-| `description`    | Short description shown in footer and meta tags     |
-| `roles`          | Your role title and detailed specializations        |
+| `description`    | Short description shown in the footer               |
+| `roles`          | Your role title (page title, share image) and the three roles shown in the intro |
 | `location`       | Country and availability (e.g. India, Worldwide)    |
 | `bio`            | Long-form bio shown in the About section            |
 | `stats`          | Key numbers: years of experience, projects, etc.    |
@@ -53,8 +53,11 @@ All personal information lives in `data/profile.json`. Open that file and update
 | `projects`       | Project cards with title, description, and links    |
 | `publications`   | Blog posts or articles you have written             |
 | `socials`        | Social profile links (GitHub, LinkedIn, etc.)       |
+| `presence`       | Channel follower/view counts shown beside the publications, and the date they were read (`asOf`) |
+| `articles`       | How many AlgoInsight articles there are, and the link to all of them |
+| `workWithMe`     | The "Work with me" screen: what you are open to, how you work, your time zone, and `callUrl` (a booking link for "Set up a call"; empty opens a prefilled email) |
 
-Website copy that is not personal data (section taglines, CTA text, footer phrases) lives in `data/content.json`. You can leave these as-is or update them to match your tone.
+Website copy that is not personal data (section kickers, CTA text, footer phrases) lives in `data/content.json`. The home sections are numbered as one story (01 What I'm building, 02 What else I've built, and so on), so keep the numbers in order if you add or move a section. The search description is `site.metaDescription`; the page title and the share image are built from `profile.json`.
 
 To update colors, open `app/globals.css` and edit the tokens under `:root`. The main ones are `--accent`, `--hero-start`, `--hero-mid`, `--hero-end`, and `--text-primary`.
 
@@ -71,7 +74,6 @@ Replace the files in `public/assets/` with your own:
 | `about-me-poster.webp` | Video Intro               | First frame, shown until the video plays |
 | `hero.png`             | Hero Section              | Your portrait photo                    |
 | `about.webp`           | About Section, OG Image   | Secondary photo used in about and SEO  |
-| `work-experience.webp` | Work Experience           | Background image for experience section|
 | `footer.jpeg`           | Footer Section            | Image that transitions into the footer |
 | `footer-mobile.webp`   | Footer Section (mobile)   | Static background image for mobile     |
 | `footer-video.mp4`     | Footer Section (desktop)  | Looping background video for footer    |

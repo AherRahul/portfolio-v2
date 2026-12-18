@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef, Fragment } from 'react'
+import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import { FaGithub, FaLinkedinIn, FaInstagram } from 'react-icons/fa'
-import { FiArrowUpRight } from 'react-icons/fi'
+import { FiArrowUpRight, FiMail } from 'react-icons/fi'
 import { gsap } from '@/lib/gsap'
 import { STEPS, goToSection } from '@/lib/sections'
+import { useFitToBox } from '@/lib/useFitToBox'
 
 import profile from '@/data/profile.json'
 import content from '@/data/content.json'
@@ -16,6 +17,17 @@ const HeroBackground = dynamic(() => import('@/components/three/HeroBackground')
 
 const SOCIAL_ICON_MAP = { GitHub: FaGithub, LinkedIn: FaLinkedinIn, Instagram: FaInstagram }
 const SIDEBAR_LABELS  = ['Instagram', 'GitHub', 'LinkedIn']
+
+// The job he holds today is the first entry of the experience list
+const CURRENT_JOB = profile.experience[0]
+
+// Quick facts shown in the details panel, all read from the data files
+const FACTS = [
+  { label: content.hero.facts.current,    value: profile.roles.short, note: CURRENT_JOB.company },
+  { label: content.hero.facts.experience, value: profile.stats[0].value, note: content.hero.facts.experienceSuffix },
+  { label: content.hero.facts.location,   value: CURRENT_JOB.location, note: `Available ${profile.location.availability}` },
+  { label: content.hero.facts.openTo,     value: content.hero.facts.openToValue, note: content.hero.availableLabel },
+]
 
 function splitTagline(text, highlight) {
   if (!highlight) return [text]
@@ -30,18 +42,18 @@ function splitTagline(text, highlight) {
 }
 
 export default function HeroSection() {
-  const sectionRef     = useRef(null)
-  const greetRef       = useRef(null)
-  const roleRef        = useRef(null)
-  const firstName      = useRef(null)
-  const lastName       = useRef(null)
-  const photoRef       = useRef(null)
-  const pillsRef       = useRef(null)
-  const ctaBtnRef      = useRef(null)
-  const statsRef       = useRef(null)
-  const taglineCardRef = useRef(null)
-  const availCardRef   = useRef(null)
-  const socialRef      = useRef(null)
+  const sectionRef = useRef(null)
+  const photoRef   = useRef(null)
+  const badgeRef   = useRef(null)
+  const greetRef   = useRef(null)
+  const nameRef    = useRef(null)
+  const taglineRef = useRef(null)
+  const bioRef     = useRef(null)
+  const panelRef   = useRef(null)
+  const actionsRef = useRef(null)
+  const socialRef  = useRef(null)
+  const contentRef = useRef(null)
+  const fitRef     = useRef(null)
 
   // Jump through page.js's goTo (lib/sections.js), like the navbar links
   function handleViewProjects() {
@@ -52,58 +64,47 @@ export default function HeroSection() {
     const section = sectionRef.current
     if (!section) return
 
+    // The right column rises in, top to bottom
     const fadeY = [
-      greetRef.current, roleRef.current,
-      firstName.current, lastName.current,
-      pillsRef.current, ctaBtnRef.current, statsRef.current,
+      greetRef.current, nameRef.current, taglineRef.current,
+      bioRef.current, panelRef.current, actionsRef.current,
     ].filter(Boolean)
 
-    const fadeX = [taglineCardRef.current, availCardRef.current].filter(Boolean)
-
     gsap.set(fadeY, { opacity: 0, y: 30 })
-    gsap.set(fadeX, { opacity: 0, x: 20 })
-    if (photoRef.current)  gsap.set(photoRef.current,  { opacity: 0, x: 80 })
+    if (photoRef.current)  gsap.set(photoRef.current,  { opacity: 0, x: -80 })
+    if (badgeRef.current)  gsap.set(badgeRef.current,  { opacity: 0, scale: 0.85 })
     if (socialRef.current) gsap.set(socialRef.current, { opacity: 0, x: -20 })
 
     const tl = gsap.timeline({ paused: true })
-    tl.to(greetRef.current,       { opacity: 1, y: 0, duration: 0.5,  ease: 'power2.out' })
-      .to(roleRef.current,        { opacity: 1, y: 0, duration: 0.5,  ease: 'power2.out' }, '-=0.3')
-      .to(firstName.current,      { opacity: 1, y: 0, duration: 0.6,  ease: 'power2.out' }, '-=0.2')
-      .to(lastName.current,       { opacity: 1, y: 0, duration: 0.6,  ease: 'power2.out' }, '-=0.4')
-      .to(photoRef.current,       { opacity: 1, x: 0, duration: 0.7,  ease: 'power2.out' }, '-=0.5')
-      .to(pillsRef.current,       { opacity: 1, y: 0, duration: 0.5,  ease: 'power2.out' }, '-=0.3')
-      .to(ctaBtnRef.current,      { opacity: 1, y: 0, duration: 0.4,  ease: 'power2.out' }, '-=0.2')
-      .to(statsRef.current,       { opacity: 1, y: 0, duration: 0.5,  ease: 'power2.out' }, '-=0.2')
-      .to(taglineCardRef.current, { opacity: 1, x: 0, duration: 0.5,  ease: 'power2.out' }, '-=0.5')
-      .to(availCardRef.current,   { opacity: 1, x: 0, duration: 0.5,  ease: 'power2.out' }, '-=0.3')
-      .to(socialRef.current,      { opacity: 1, x: 0, duration: 0.5,  ease: 'power2.out' }, '-=0.4')
+    tl.to(photoRef.current, { opacity: 1, x: 0, duration: 0.8, ease: 'power2.out' })
+      .to(fadeY, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out', stagger: 0.1 }, '-=0.55')
+      .to(socialRef.current, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, '-=0.4')
+    // The badge is only rendered while he is available
+    if (badgeRef.current) {
+      tl.to(badgeRef.current, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.6)' }, '-=0.5')
+    }
 
+    // Plays once the section's top is 30% up the screen. (Not "30% of the
+    // section visible": on phones a section can be taller than the screen.)
     const observer = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { tl.play(); observer.disconnect() } },
-      { threshold: 0.3 },
+      { rootMargin: '0px 0px -30% 0px' },
     )
     observer.observe(section)
     return () => { observer.disconnect(); tl.kill() }
   }, [])
+
+  // Shrinks the right column when the screen is too short for it
+  useFitToBox(contentRef, fitRef)
 
   const sidebarSocials = SIDEBAR_LABELS
     .map(label => profile.socials.find(s => s.label === label))
     .filter(Boolean)
 
   return (
-    <section ref={sectionRef} className={styles.section}>
+    <section ref={sectionRef} className={styles.section} data-step={STEPS.hero}>
 
       <HeroBackground />
-
-      {/* Photo */}
-      <div ref={photoRef} className={styles.photo}>
-        <Image
-          src="/assets/hero.png" alt={profile.name.full}
-          fill priority quality={100}
-          sizes="(min-width: 768px) 55vw, 100vw"
-          className={styles.photoImg}
-        />
-      </div>
 
       {/* Social Sidebar */}
       <div ref={socialRef} className={styles.socialSidebar}>
@@ -133,69 +134,106 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Left Content Column */}
-      <div className={styles.content}>
-
-        {/* Greeting */}
-        <div className={styles.greeting}>
-          <p ref={greetRef} className={styles.greetText}>{"Hi, I'm"}</p>
-          <p ref={roleRef}  className={styles.roleText}>{profile.roles.short}</p>
-        </div>
-
-        {/* Stacked Name */}
-        <div className={styles.nameBlock}>
-          <p ref={firstName} className={styles.name}>{profile.name.first}</p>
-          <p ref={lastName}  className={styles.name}>{profile.name.last}</p>
-        </div>
-
-        {/* Tag Pills */}
-        <div ref={pillsRef} className={styles.pills}>
-          {content.hero.pills.map((tag, i) => (
-            <Fragment key={tag}>
-              <span className={styles.pill}>{tag}</span>
-              {i < content.hero.pills.length - 1 && (
-                <span className={styles.pillDot} aria-hidden="true" />
-              )}
-            </Fragment>
-          ))}
-        </div>
-
-        {/* View Projects CTA */}
-        <button ref={ctaBtnRef} type="button" className={styles.viewBtn} onClick={handleViewProjects}>
-           View Projects <FiArrowUpRight />
-        </button>
-
-        {/* Stats Row */}
-        <div ref={statsRef} className={styles.stats}>
-          {[...profile.stats.slice(0, 2), content.hero.specialistStat].map(s => (
-            <div key={s.label} className={styles.statCard}>
-              <span className={styles.statValue}>{s.value}</span>
-              <span className={styles.statLabel}>{s.label}</span>
-            </div>
-          ))}
-        </div>
-
-      </div>
-
-      {/* Tagline + Availability Cards */}
-      <div className={styles.cardsCol}>
-        <div ref={taglineCardRef} className={styles.taglineCard}>
-          <p className={styles.taglineText}>
-            {splitTagline(profile.tagline, content.hero.taglineHighlight)}
-          </p>
-          <p className={styles.freelanceNote}>{content.hero.freelanceNote}</p>
+      {/* Left: the cutout photo, standing on the bottom edge */}
+      <div className={styles.photoCol}>
+        <div ref={photoRef} className={styles.photo}>
+          <span className={styles.photoGlow} aria-hidden="true" />
+          <Image
+            src="/assets/hero-cutout.webp" alt={profile.name.full}
+            fill priority quality={95}
+            sizes="(min-width: 768px) 36vw, 60vw"
+            className={styles.photoImg}
+          />
         </div>
 
         {profile.available && (
-          <div ref={availCardRef} className={styles.availCard}>
-            <div className={styles.availHeader}>
-              <span className={styles.availDot} />
-              <span className={styles.availStatus}>{content.hero.availableLabel}</span>
-            </div>
-            <p className={styles.locationLine}>Based in {profile.location.based}</p>
-            <p className={styles.locationLine}>Available {profile.location.availability}</p>
+          <div ref={badgeRef} className={styles.availBadge}>
+            <span className={styles.availDot} />
+            {content.hero.availableLabel}
           </div>
         )}
+      </div>
+
+      {/* Right: everything about him */}
+      <div ref={contentRef} className={styles.content}>
+        <div ref={fitRef} className={styles.fit}>
+
+          {/* Greeting + role */}
+          <p ref={greetRef} className={styles.greeting}>
+            <span className={styles.greetText}>{content.hero.greeting}</span>
+            <span className={styles.greetRule} aria-hidden="true" />
+            <span className={styles.roleText}>{profile.roles.short}</span>
+          </p>
+
+          {/* Name */}
+          <h2 ref={nameRef} className={styles.name}>{profile.name.full}</h2>
+
+          {/* Tagline */}
+          <p ref={taglineRef} className={styles.tagline}>
+            {splitTagline(profile.tagline, content.hero.taglineHighlight)}
+          </p>
+
+          {/* Short bio */}
+          <p ref={bioRef} className={styles.bio}>{profile.bio}</p>
+
+          {/* Details panel: quick facts, career journey, core stack */}
+          <div ref={panelRef} className={styles.panel}>
+
+            <dl className={styles.facts}>
+              {FACTS.map(fact => (
+                <div key={fact.label} className={styles.fact}>
+                  <dt className={styles.factLabel}>{fact.label}</dt>
+                  <dd className={styles.factValue}>{fact.value}</dd>
+                  <dd className={styles.factNote}>{fact.note}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className={styles.journey}>
+              <p className={styles.panelLabel}>{content.hero.journeyLabel}</p>
+              <ol className={styles.journeyList}>
+                {profile.experience.map((job, i) => (
+                  <li key={job.id} className={`${styles.journeyItem} ${i === 0 ? styles.journeyNow : ''}`}>
+                    <span className={styles.journeyDot} aria-hidden="true" />
+                    <span className={styles.journeyPeriod}>{job.period} - {job.periodEnd}</span>
+                    <span className={styles.journeyCompany}>{job.company}</span>
+                    <span className={styles.journeyRole}>{job.role}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className={styles.stack}>
+              <p className={styles.panelLabel}>{content.hero.stackLabel}</p>
+              <ul className={styles.stackList}>
+                {content.hero.stack.map(skill => (
+                  <li key={skill} className={styles.stackItem}>{skill}</li>
+                ))}
+              </ul>
+            </div>
+
+          </div>
+
+          {/* Actions + stats */}
+          <div ref={actionsRef} className={styles.actions}>
+            <button type="button" className={styles.viewBtn} onClick={handleViewProjects}>
+              {content.hero.ctaLabel} <FiArrowUpRight />
+            </button>
+            <a href={`mailto:${profile.email}`} className={styles.mailBtn} aria-label={profile.email}>
+              <FiMail /> <span className={styles.mailText}>{profile.email}</span>
+            </a>
+
+            <div className={styles.stats}>
+              {[...profile.stats, content.hero.specialistStat].map(s => (
+                <div key={s.label} className={styles.statCard}>
+                  <span className={styles.statValue}>{s.value}</span>
+                  <span className={styles.statLabel}>{s.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+  </div>
       </div>
 
     </section>
