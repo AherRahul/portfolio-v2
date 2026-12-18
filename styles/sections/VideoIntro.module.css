@@ -29,6 +29,16 @@
   z-index: 1;
 }
 
+/* Wide screens: the picture is enlarged a little from its top-left corner, so
+   its bottom-right corner (where the generator stamps its logo) falls outside
+   the frame. Narrow screens already crop the sides, so they are left alone. */
+@media (min-aspect-ratio: 13/10) {
+  .mainVideo {
+    transform: scale(1.14);
+    transform-origin: left top;
+  }
+}
+
 /* ── Cinematic gradient overlay ─────────────── */
 .overlay {
   position: absolute;
@@ -42,8 +52,21 @@
       rgba(16, 20, 54, 0.45) 68%,
       rgba(9, 12, 40, 0.9) 100%
     ),
-    /* a touch extra on the left edge so the headline stays legible */
-    linear-gradient(to right, rgba(9, 12, 40, 0.45) 0%, transparent 32%);
+    /* a soft periwinkle glow behind the name - the "light" in the blue */
+    radial-gradient(
+      ellipse 34% 46% at 16% 50%,
+      rgba(165, 180, 252, 0.16) 0%,
+      transparent 70%
+    ),
+    /* blue scrim under the text column: deep at the edge, gone before the face.
+       It is what lets the white text read over the bright office behind it. */
+    linear-gradient(
+      to right,
+      rgba(17, 22, 74, 0.86) 0%,
+      rgba(30, 41, 120, 0.66) 22%,
+      rgba(49, 62, 150, 0.32) 40%,
+      transparent 56%
+    );
 }
 
 /* ── Landing text ───────────────────────────── */
@@ -58,13 +81,57 @@
   pointer-events: none;
 }
 
+/* Eyebrow: a short rule + the label. The lighter accent, because the plain
+   accent disappears into the dark indigo vignette behind it. */
 .eyebrow {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 1rem;
+  color: var(--accent-on-dark);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+  margin-bottom: 1.25rem;
+}
+
+/* "Available for work" - sits on the eyebrow line, after a hairline */
+.available {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-left: 0.3rem;
+  padding-left: 1.2rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.availableDot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-available);
+  flex-shrink: 0;
+}
+
+.availableDot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid var(--status-available);
+  animation: hintPulse 2s ease-out infinite;
+}
+
+.eyebrowRule {
+  width: 2.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent-on-dark);
+  flex-shrink: 0;
 }
 
 .name {
@@ -76,13 +143,154 @@
   letter-spacing: -0.02em;
 }
 
-.role {
-  font-size: clamp(0.75rem, 1.1vw, 0.95rem);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 0.08em;
+/* The three specialities. Each is its own item - a small numbered index over a
+   bold white label, divided by hairlines - instead of one grey line of text. */
+.roles {
+  display: flex;
+  align-items: stretch;
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+}
+
+.roleItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.15rem 1.75rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.roleItem:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.roleIndex {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent-on-dark);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.roleLabel {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1rem, 1.55vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Proof line ─────────────────────────────── */
+.proof {
+  display: flex;
+  align-items: baseline;
+  gap: 2.25rem;
+  margin: 1.75rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  width: fit-content;
+}
+
+.proofItem {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.proofValue {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.25rem, 1.9vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+
+.proofLabel {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  margin-top: 1.25rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Primary action ─────────────────────────── */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+  margin-top: 2rem;
+  padding: 0.95rem 1.7rem;
+  min-height: 44px;
+  border-radius: 999px;
+  border: none;
+  background: #fff;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  pointer-events: all;   /* the column itself lets clicks through to the video */
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.cta:hover {
+  background: var(--accent);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 3px;
+}
+
+/* ── Captions ───────────────────────────────── */
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: 6.75rem;
+  transform: translateX(-50%);
+  z-index: 6;
+  max-width: min(46rem, 80vw);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: rgba(5, 6, 20, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: clamp(0.9rem, 1.25vw, 1.1rem);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ── Progress line ──────────────────────────── */
+.progressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--accent-on-dark);
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 
 /* ── Paused overlay ─────────────────────────── */
@@ -175,6 +383,17 @@
   transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
+/* A toggle that is switched off (captions hidden) */
+.ctrlOff {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.ccGlyph {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
 .ctrlBtn:hover {
   background: rgba(255, 255, 255, 0.18);
   border-color: rgba(255, 255, 255, 0.45);
@@ -258,10 +477,52 @@
 }
 
 @media (max-width: 767px) {
-  .heroContent { padding: 0 1.5rem; }
-  .name        { font-size: clamp(2.8rem, 11vw, 5rem); }
-  .controls    { bottom: 1.5rem; right: 1rem; }
-  .scrollCue   { bottom: 1.5rem; }
-  .soundHint   { bottom: 4.5rem; right: 1rem; }
-  .bgVideo     { display: none; }
+  /* ── Phones ──────────────────────────────────
+     The face fills the top half of a tall screen, so the text lives in the
+     bottom half, on a blue scrim that rises from the bottom edge. */
+  .overlay {
+    background:
+      linear-gradient(
+        to top,
+        rgba(13, 17, 60, 0.96) 0%,
+        rgba(22, 30, 96, 0.9) 30%,
+        rgba(36, 48, 128, 0.55) 50%,
+        transparent 68%
+      ),
+      linear-gradient(to bottom, rgba(9, 12, 40, 0.55) 0%, transparent 16%);
+  }
+
+  .heroContent { padding: 0 1.5rem 5.75rem; justify-content: flex-end; }
+
+  /* the availability badge is the eyebrow here; "Portfolio 2026" and the rule go */
+  .eyebrow      { font-size: 0; letter-spacing: 0; gap: 0; margin-bottom: 0.7rem; }
+  .eyebrowRule  { display: none; }
+  .available    { margin: 0; padding: 0; border-left: none; font-size: 0.68rem; letter-spacing: 0.16em; }
+
+  .name         { font-size: clamp(3rem, 14vw, 4.25rem); }
+
+  /* specialities: one wrapping line of small items instead of a tall list */
+  .roles        { flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 1rem; }
+  .roleItem     { flex-direction: row; align-items: baseline; gap: 0.45rem; padding: 0; border-left: none; }
+  .roleIndex    { font-size: 0.62rem; }
+  .roleLabel    { font-size: 0.95rem; }
+
+  /* the three numbers: equal columns, value over label */
+  .proof        { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; width: 100%; margin-top: 1.1rem; padding-top: 1rem; }
+  .proofItem    { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+  .proofValue   { font-size: 1.5rem; }
+  .proofLabel   { font-size: 0.58rem; letter-spacing: 0.1em; line-height: 1.35; }
+
+  /* the button takes the row beside the video controls */
+  .cta          { margin-top: 1.25rem; padding: 0.85rem 1.4rem; }
+
+  /* captions sit just above the text column, over the shirt */
+  .caption      { top: 4.25rem; bottom: auto; max-width: 88vw; width: max-content; font-size: 0.82rem; }
+
+  /* phones scroll natively - the cue is not needed and the space is */
+  .scrollCue    { display: none; }
+
+  .controls     { bottom: 1.5rem; right: 1rem; }
+  .soundHint    { bottom: 4.5rem; right: 1rem; }
+  .bgVideo      { display: none; }
 }

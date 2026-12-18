@@ -10,6 +10,14 @@
   /* Accent */
   --accent:       #6366f1;
   --accent-hover: #4f46e5;
+  /* Accent for text and thin lines on dark surfaces (intro video, Start screen).
+     Plain accent is too dim for small type on near-black, this lighter indigo is not. */
+  --accent-on-dark: #a5b4fc;
+  /* Accent for each drawn project cover, used by the AI product cards */
+  --cover-chart: #2dd4bf;
+  --cover-video: #f472b6;
+  --cover-card:  #fbbf24;
+  --cover-agent: #38bdf8;
   /* RGB channels of --accent, for rgba() tints across modules */
   --accent-rgb:   99, 102, 241;
 

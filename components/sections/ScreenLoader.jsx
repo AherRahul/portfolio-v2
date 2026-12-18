@@ -2,6 +2,8 @@
 
 import { useRef, useSyncExternalStore } from 'react'
 import { gsap } from '@/lib/gsap'
+import profile from '@/data/profile.json'
+import content from '@/data/content.json'
 import styles from '@/styles/sections/ScreenLoader.module.css'
 
 // ── Hydration flag ────────────────────────────────────────────
@@ -106,8 +108,11 @@ export default function ScreenLoader({ onDismiss }) {
       <div className={styles.liquidBg} aria-hidden />
 
       <p className={styles.monogram}>
-        RAHUL AHER
+        {profile.name.full}
       </p>
+
+      {/* What the visitor is about to open */}
+      <p className={styles.descriptor}>{content.loader.descriptor}</p>
 
       {/* Disabled (and labelled "Loading") until the page is interactive,
           so a click can never land on a button with no handler yet */}
@@ -119,6 +124,9 @@ export default function ScreenLoader({ onDismiss }) {
       >
         {ready ? 'Start' : 'Loading'}
       </button>
+
+      {/* The click starts a video with sound - say so before it happens */}
+      <p className={styles.soundNote}>{content.loader.soundNote}</p>
     </div>
   )
 }

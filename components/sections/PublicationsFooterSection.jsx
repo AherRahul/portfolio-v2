@@ -5,6 +5,11 @@ import { useEffect, useRef, Fragment } from 'react'
 import Image from 'next/image'
 import * as THREE from 'three'
 import { gsap } from '@/lib/gsap'
+import { STEPS, watchSection } from '@/lib/sections'
+import { useFitToBox } from '@/lib/useFitToBox'
+import DigitalPresence from '@/components/sections/DigitalPresence'
+import AlgoInsightArticles from '@/components/sections/AlgoInsightArticles'
+import WorkWithMe from '@/components/sections/WorkWithMe'
 import {
   FaGithub, FaLinkedinIn, FaMedium, FaInstagram, FaYoutube, FaEnvelope,
 } from 'react-icons/fa'
@@ -100,6 +105,12 @@ export default function PublicationsFooterSection() {
   const headingRef    = useRef(null)
   const dividerRef    = useRef(null)
   const itemRefs      = useRef([])
+  const pubBodyRef    = useRef(null)
+  const pubFitRef     = useRef(null)
+
+  // Articles + digital presence: shrunk as a whole if a short screen cannot
+  // hold them (from 768 px up; on phones the block grows instead)
+  useFitToBox(pubBodyRef, pubFitRef)
 
   // image-only interstitial
   const interstitialRef = useRef(null)
@@ -123,7 +134,8 @@ export default function PublicationsFooterSection() {
 
     const isMobile = window.innerWidth < 768
 
-    let renderer, vidUni, rafId, videoPlaying = false, resizeObserver = null
+    let renderer, vidUni, rafId = 0, videoPlaying = false, resizeObserver = null
+    let unwatch = () => {}
     let onMouseMove = () => {}, loadFooterVideo = () => {}
     let disposed = false
     // Goes 0 → 1 once the footer video has a frame to show. onScroll
@@ -230,15 +242,26 @@ export default function PublicationsFooterSection() {
         mx.y += (mx.ty - mx.y) * 0.04
         vidMesh.position.x = mx.x * 14
         vidMesh.position.y = mx.y * -8
-        // Upload a frame only once the video has one (it has no src until the
-        // visitor leaves the intro - see loadFooterVideo)
-        if (videoEl.readyState >= videoEl.HAVE_CURRENT_DATA) vidTex.needsUpdate = true
+        // Upload a frame only while the video plays and has one (it has no
+        // src until the visitor leaves the intro - see loadFooterVideo).
+        // A paused video was re-uploaded to the GPU on every frame before.
+        if (videoPlaying && videoEl.readyState >= videoEl.HAVE_CURRENT_DATA) vidTex.needsUpdate = true
         renderer.render(scene, camera)
       }
-      tick()
+
+      // Draw only once the publications section starts rising into view:
+      // before that the canvas sits off screen, and drawing it kept the GPU
+      // busy while the sections above were scrolling
+      unwatch = watchSection(STEPS.publications, null, (on) => {
+        if (on && !rafId) tick()
+        else if (!on) { cancelAnimationFrame(rafId); rafId = 0 }
+      })
     }
 
     // ── Publication entry animation ───────────────────────────
+    // The "all articles" row and the digital presence blocks
+    // (data-pub-reveal) rise in after the articles
+    const presenceEls = pubContentRef.current.querySelectorAll('[data-pub-reveal]')
     let pubAnimDone = false
 
     function resetPubAnim() {
@@ -249,6 +272,7 @@ export default function PublicationsFooterSection() {
       itemRefs.current.forEach(el => {
         if (el) gsap.set(el, { opacity: 0, y: 28, rotateX: 18, transformPerspective: 900, transformOrigin: '50% 0%' })
       })
+      gsap.set(presenceEls, { opacity: 0, y: 24 })
     }
 
     function playPubAnim() {
@@ -260,6 +284,7 @@ export default function PublicationsFooterSection() {
       itemRefs.current.forEach((el, i) => {
         if (el) gsap.to(el, { opacity: 1, y: 0, rotateX: 0, duration: 0.6, ease: 'power3.out', delay: 0.32 + i * 0.1 })
       })
+      gsap.to(presenceEls, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.07, delay: 0.45 })
     }
 
     // ── Initial image position (full-width background) ───────
@@ -274,23 +299,30 @@ export default function PublicationsFooterSection() {
       const vh   = window.innerHeight
       // getBoundingClientRect is reliable regardless of offsetParent chain or navbar
       const dist = -wrapper.getBoundingClientRect().top
+      // Phones: the publications block is in the flow above the pinned part,
+      // as tall as its content. From 768 px up it is pinned over it (0 here).
+      const pubH = isMobile ? pubContentRef.current.offsetHeight : 0
 
-      // Entry: play pub animation when section first enters view
-      if (dist > -vh * 0.5 && dist < vh * 0.35) {
+      // Entry: play pub animation when section first enters view (on phones,
+      // also when scrolling back up into the block from below)
+      if (dist > -vh * 0.5 && dist < (isMobile ? pubH : vh * 0.35)) {
         playPubAnim()
       } else if (dist < -vh * 0.4) {
         resetPubAnim()
         setImageLeft()
       }
 
-      // 300vh/svh wrapper → 2 viewports of scroll travel (same for mobile + desktop)
-      const p = Math.max(0, Math.min(1, dist / (2 * vh)))
+      // 2 screens of travel: from 768 px up, from the top of the 300vh
+      // wrapper; on phones, from when the pinned part starts rising in below
+      // the publications block (with a one-screen block both are the same)
+      const p = Math.max(0, Math.min(1, (dist - pubH + (isMobile ? vh : 0)) / (2 * vh)))
 
-      // ── Phase 1: pub text fades out ──────────────────────
-      // Mobile: p 0 → 0.25 | Desktop: p 0 → 0.28
-      const pubFadeEnd = isMobile ? 0.25 : 0.28
-      const pubFade = 1 - Math.max(0, Math.min(1, p / pubFadeEnd))
-      gsap.set(pubContentRef.current, { opacity: pubFade, pointerEvents: pubFade > 0.05 ? 'auto' : 'none' })
+      // ── Phase 1: pub text fades out (from 768 px up) ──────
+      // Desktop: p 0 → 0.28. On phones the block simply scrolls away.
+      if (!isMobile) {
+        const pubFade = 1 - Math.max(0, Math.min(1, p / 0.28))
+        gsap.set(pubContentRef.current, { opacity: pubFade, pointerEvents: pubFade > 0.05 ? 'auto' : 'none' })
+      }
 
       const vw = window.innerWidth
 
@@ -298,7 +330,7 @@ export default function PublicationsFooterSection() {
         // footer-mobile.webp static background - interstitial fades between pub and footer
         const interIn  = Math.max(0, Math.min(1, (p - 0.28) / 0.17))
         const interOut = Math.max(0, Math.min(1, (p - 0.60) / 0.12))
-        gsap.set(interstitialRef.current, { opacity: interIn * (1 - interOut), pointerEvents: 'none' })
+        gsap.set(interstitialRef.current, { autoAlpha: interIn * (1 - interOut) })
 
       } else {
         // Start fetching the footer video once the visitor leaves the intro.
@@ -322,8 +354,10 @@ export default function PublicationsFooterSection() {
 
         // ── Interstitial: fade in after pub, fade out before crossfade ──
         const interIn  = Math.max(0, Math.min(1, (p - 0.25) / 0.15))
+        // autoAlpha: also hidden (visibility) at 0, so its buttons can't be
+        // reached by Tab or clicked while it is invisible
         const interOut = Math.max(0, Math.min(1, (p - 0.54) / 0.14))
-        gsap.set(interstitialRef.current, { opacity: interIn * (1 - interOut), pointerEvents: 'none' })
+        gsap.set(interstitialRef.current, { autoAlpha: interIn * (1 - interOut) })
 
         // ── Phase 3: sine-eased crossfade image → video (p 0.65 → 0.92) ──
         // Sine ease: both curves share same t so they are perceptually matched
@@ -362,6 +396,7 @@ export default function PublicationsFooterSection() {
     onScroll()
 
     return () => {
+      unwatch()
       if (rafId) cancelAnimationFrame(rafId)
       scroller.removeEventListener('scroll', onScroll)
       sticky.removeEventListener('mousemove', onMouseMove)
@@ -375,8 +410,69 @@ export default function PublicationsFooterSection() {
   const year = new Date().getFullYear()
 
   return (
-    <div ref={wrapperRef} className={styles.wrapper}>
-      <div ref={stickyRef} className={styles.sticky}>
+    // data-step: publications. The interstitial starts at the pinned part
+    // (its own data-step) and the footer one screen after it (lib/sections.js)
+    <div ref={wrapperRef} className={styles.wrapper} data-step={STEPS.publications}>
+      {/* ── Publications + digital presence ──
+             From 768 px up it is pinned over the screen below (sticky, with a
+             -100vh bottom margin) and fades out as the image phase starts.
+             On phones it is an ordinary block, as tall as its content, and
+             the pinned part follows it. */}
+      <div ref={pubContentRef} className={styles.pubContent}>
+        <span className={styles.watermark} aria-hidden>{content.publications.watermark}</span>
+
+        <div className={styles.pubHero}>
+          <p  ref={labelRef}   className={styles.label}>{content.publications.kicker}</p>
+          <h2 ref={headingRef} className={styles.heading}>{content.publications.title}</h2>
+        </div>
+
+        <div ref={dividerRef} className={styles.divider} />
+
+        {/* Articles on the left, digital presence on the right (stacked
+            below 1024 px) */}
+        <div ref={pubBodyRef} className={styles.pubBody}>
+          <div ref={pubFitRef} className={styles.pubColumns}>
+            <div className={styles.list}>
+              {PUBS.map((pub, i) => (
+                <a
+                  key={pub.id}
+                  href={pub.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  ref={el => { itemRefs.current[i] = el }}
+                  className={styles.item}
+                >
+                  <div className={styles.num}>0{i + 1}.</div>
+                  <div className={styles.itemBody}>
+                    <div className={styles.itemTop}>
+                      <h3 className={styles.title}>{pub.title}</h3>
+                      {/* The article's topic, or where it was published */}
+                      <span className={styles.platform}>{pub.topic ?? pub.platform}</span>
+                    </div>
+                    <p className={styles.desc}>{pub.desc}</p>
+                  </div>
+                  <div className={styles.itemRight}>
+                    <span className={styles.year}>{pub.year}</span>
+                    <span className={styles.readBtn}>
+                      Read <FiArrowUpRight size={11} />
+                    </span>
+                  </div>
+                </a>
+              ))}
+
+              {/* The list is a few AlgoInsight articles: link to them all */}
+              <AlgoInsightArticles />
+            </div>
+
+            <DigitalPresence />
+          </div>
+        </div>
+      </div>
+
+      {/* The pinned part: image, interstitial, footer. data-step marks where
+          the interstitial starts, for phones (lib/sections.js), where the
+          publications block above it has no fixed height. */}
+      <div ref={stickyRef} className={styles.sticky} data-step={STEPS.interstitial}>
 
         {/* ── Video canvas (footer background - desktop) ── */}
         <canvas ref={canvasRef} className={styles.glCanvas} />
@@ -412,82 +508,16 @@ export default function PublicationsFooterSection() {
           <div ref={imageOverlayRef} className={styles.imageOverlay} />
         </div>
 
-        {/* ── Publication content (right of image) ── */}
-        <div ref={pubContentRef} className={styles.pubContent}>
-          <span className={styles.watermark} aria-hidden>WRITING</span>
+        {/* ── Interstitial: "Work with me" over the photo (step 6) ──
+               Faded in and out with autoAlpha (onScroll), so while it is
+               hidden it can't be tabbed to or clicked. */}
+        <div ref={interstitialRef} className={styles.interstitial}>
+          <WorkWithMe />
 
-          <div className={styles.pubHero}>
-            <p  ref={labelRef}   className={styles.label}>Research &amp; Writing</p>
-            <h2 ref={headingRef} className={styles.heading}>Publications</h2>
-          </div>
-
-          <div ref={dividerRef} className={styles.divider} />
-
-          <div className={styles.list}>
-            {PUBS.map((pub, i) => (
-              <a
-                key={pub.id}
-                href={pub.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                ref={el => { itemRefs.current[i] = el }}
-                className={styles.item}
-              >
-                <div className={styles.num}>0{i + 1}.</div>
-                <div className={styles.itemBody}>
-                  <div className={styles.itemTop}>
-                    <h3 className={styles.title}>{pub.title}</h3>
-                    <span className={styles.platform}>{pub.platform}</span>
-                  </div>
-                  <p className={styles.desc}>{pub.desc}</p>
-                </div>
-                <div className={styles.itemRight}>
-                  <span className={styles.year}>{pub.year}</span>
-                  <span className={styles.readBtn}>
-                    Read <FiArrowUpRight size={11} />
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Image-only interstitial (step 2) ── */}
-        <div ref={interstitialRef} className={styles.interstitial} aria-hidden>
-
-          <div className={styles.interstitialLeft}>
-            <div className={styles.interStat}>
-              <span className={styles.interLabel}>{content.interstitial.availabilityLabel}</span>
-              <span className={styles.interBig}>{profile.location.availability}</span>
-            </div>
-            <div className={styles.interDividerH} />
-            <div className={styles.interStat}>
-              <span className={styles.interLabel}>{content.interstitial.basedInLabel}</span>
-              <span className={styles.interBig}>{profile.location.based}</span>
-            </div>
-          </div>
-
-          <div className={styles.interstitialRight}>
-            {profile.stats.map((stat, i) => (
-              <Fragment key={stat.label}>
-                {i > 0 && <div className={styles.interDividerV} />}
-                <div className={styles.interNum}>
-                  <span className={styles.interCount}>{stat.value}</span>
-                  <span className={styles.interNumLabel}>
-                    {(content.interstitial.statLabels[i] ?? stat.label).split('\n').map((line, j) => (
-                      <Fragment key={j}>{line}{j === 0 && <br />}</Fragment>
-                    ))}
-                  </span>
-                </div>
-              </Fragment>
-            ))}
-          </div>
-
-          <div className={styles.interstitialBottom}>
-            <span className={styles.interScrollText}>Continue</span>
+          <div className={styles.interstitialBottom} aria-hidden>
+            <span className={styles.interScrollText}>{content.interstitial.continueLabel}</span>
             <span className={styles.interScrollLine} />
           </div>
-
         </div>
 
         {/* ── Radial vignette (footer phase) ── */}
@@ -510,7 +540,7 @@ export default function PublicationsFooterSection() {
             <p className={styles.mobileDesc}>{profile.description}</p>
             <div className={styles.mobileCtas}>
               <a href={`mailto:${profile.email}`} className={styles.mobileTalkBtn}>
-                Let&apos;s talk <FiArrowUpRight />
+                {content.footer.talkLabel} <FiArrowUpRight />
               </a>
             </div>
             <div className={styles.mobileSocialRow}>
@@ -588,7 +618,7 @@ export default function PublicationsFooterSection() {
                   <span className={styles.ctaAccent}>{content.footer.ctaAccent}</span>
                 </p>
                 <a href={`mailto:${profile.email}`} className={styles.talkBtn}>
-                  Let&apos;s talk →
+                  {content.footer.talkLabel} →
                 </a>
               </div>
             </div>
@@ -613,9 +643,10 @@ export default function PublicationsFooterSection() {
             </div>
             <div className={styles.bottomRight}>
               <span className={styles.builtWith}>
-                DESIGNED &amp; DEVELOPED
+                {/* Two lines; CSS sets the case */}
+                {content.footer.signoff[0]}
                 <br />
-                WITH PRECISION.
+                {content.footer.signoff[1]}
               </span>
               <span className={styles.barDivider} />
               <span className={styles.sunIcon}>✺</span>

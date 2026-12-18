@@ -1,0 +1,252 @@
+/* ─── Work with me (between the publications and the footer) ─
+   Over the photo: the offer on the left, how Rahul works on the right,
+   the photo's subject in the middle. The parent (.interstitial in
+   PublicationsFooterSection.module.css) ignores the pointer, so only the
+   buttons take clicks. */
+
+.work {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 4.5rem 4vw 5rem;
+}
+
+/* Darker edges so the text reads over the photo; the middle stays clear */
+.work::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,
+    rgba(6, 6, 12, 0.62) 0%,
+    rgba(6, 6, 12, 0.2) 32%,
+    transparent 42%,
+    transparent 58%,
+    rgba(6, 6, 12, 0.2) 68%,
+    rgba(6, 6, 12, 0.62) 100%);
+}
+
+/* ─── Left: the offer ───────────────────────────────────── */
+.offer {
+  max-width: min(32vw, 31rem);
+}
+
+.kicker,
+.howLabel {
+  margin: 0 0 1.1rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.openTo {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.55rem, 1.3vh, 0.85rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each line has a short accent bar in front */
+.openTo li {
+  position: relative;
+  padding-left: 1.3rem;
+  font-size: clamp(1.1rem, 1.75vw, 1.8rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.openTo li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.65rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  margin: clamp(1.1rem, 2.4vh, 1.6rem) 0 0;
+  padding-top: clamp(0.8rem, 1.8vh, 1.1rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.dot {
+  margin: 0 0.55rem;
+  color: var(--accent);
+}
+
+/* ─── The two ways to get in touch ──────────────────────── */
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: clamp(1.1rem, 2.4vh, 1.6rem);
+}
+
+.callBtn,
+.mailBtn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.35rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+/* The main one: filled with the accent */
+.callBtn {
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 0.6rem 1.8rem rgba(var(--accent-rgb), 0.45);
+}
+
+.callBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.8rem 2.2rem rgba(var(--accent-rgb), 0.6);
+}
+
+.mailBtn {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(6px);
+}
+
+.mailBtn:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.callBtn:focus-visible,
+.mailBtn:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 3px;
+}
+
+/* ─── Right: how Rahul works ────────────────────────────── */
+.how {
+  max-width: min(26vw, 23rem);
+  text-align: right;
+}
+
+.howList {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 2.2vh, 1.4rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Number on the outer edge, text beside it */
+.howItem {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.howNum {
+  flex-shrink: 0;
+  padding-top: 0.15rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.howBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.howTitle {
+  font-size: clamp(0.98rem, 1.25vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.howText {
+  font-size: clamp(0.78rem, 0.9vw, 0.88rem);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* ─── Phones: offer at the top, how I work at the bottom ── */
+@media (max-width: 767px) {
+  .work {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 1rem;
+    /* The bottom clears the Continue cue (.interstitialBottom) */
+    padding: 4.6rem 1.5rem 7rem;
+  }
+
+  /* Dark at the top and bottom, where the text is */
+  .work::before {
+    background: linear-gradient(180deg,
+      rgba(6, 6, 12, 0.82) 0%,
+      rgba(6, 6, 12, 0.35) 42%,
+      rgba(6, 6, 12, 0.35) 58%,
+      rgba(6, 6, 12, 0.85) 100%);
+  }
+
+  .offer,
+  .how { max-width: none; }
+
+  .kicker,
+  .howLabel { margin-bottom: 0.7rem; }
+
+  .openTo li { font-size: clamp(1.02rem, 4.9vw, 1.3rem); }
+
+  .where { font-size: 0.58rem; letter-spacing: 0.1em; }
+
+  .callBtn,
+  .mailBtn { padding: 0.7rem 1.1rem; font-size: 0.78rem; }
+
+  /* Left-aligned like everything else on a phone */
+  .how      { text-align: left; }
+  .howItem  { flex-direction: row; }
+  .howList  { gap: 0.7rem; }
+  .howTitle { font-size: 0.92rem; }
+  .howText  { font-size: 0.76rem; }
+}
+
+/* Short phones: the titles alone, so the two halves never meet */
+@media (max-width: 767px) and (max-height: 700px) {
+  .howText { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .callBtn,
+  .callBtn:hover {
+    transition: none;
+    transform: none;
+  }
+}

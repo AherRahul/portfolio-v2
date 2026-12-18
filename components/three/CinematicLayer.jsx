@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { STEPS, watchSection } from '@/lib/sections'
 
 function createBokehTexture() {
   const size = 256
@@ -109,10 +110,24 @@ export default function CinematicLayer() {
 
       renderer.render(scene, camera)
     }
-    requestAnimationFrame(animate)
+
+    // ── Draw only while the intro can be seen ─────────────────
+    // The hero covers it from step 1, and a canvas drawing underneath the
+    // other sections kept the GPU busy and made their scrolling stutter.
+    function start() {
+      if (animId) return
+      timer.update(performance.now())   // no jump in the orbs after a pause
+      animId = requestAnimationFrame(animate)
+    }
+    function stop() {
+      cancelAnimationFrame(animId)
+      animId = 0
+    }
+    const unwatch = watchSection(STEPS.intro, STEPS.hero, (on) => (on ? start() : stop()))
 
     return () => {
-      cancelAnimationFrame(animId)
+      unwatch()
+      stop()
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('resize', onResize)
       tex.dispose()

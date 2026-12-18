@@ -1,314 +1,708 @@
-/* ── Section ───────────────────────────────────── */
+/* ─── Section ───────────────────────────────────────────── */
 .section {
-  height: 100vh;
-  background: #080808;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   position: relative;
+  height: 100vh;
   z-index: 5;
+  overflow: hidden;
+  background: #08080b;
+  color: #fff;
+  isolation: isolate;
 }
 
-.section::before {
-  content: 'EXPERIENCE';
-  position: absolute;
-  bottom: -0.06em;
-  right: -0.04em;
-  font-size: clamp(5rem, 11vw, 13rem);
-  font-weight: 900;
-  color: rgba(255, 255, 255, 0.022);
-  letter-spacing: -0.05em;
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-  white-space: nowrap;
-}
-
-/* ── Background image ──────────────────────────── */
-.bgImg {
+/* Background: two soft glows - nothing busy behind the text */
+.glow {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 60% at 80% 28%, rgba(var(--accent-rgb), 0.16), transparent 70%),
+    radial-gradient(ellipse 40% 45% at 6% 92%, rgba(56, 189, 248, 0.07), transparent 70%);
 }
 
-.bgImgEl {
-  object-fit: cover;
-  object-position: center;
-  opacity: 0.07;
-}
-
-/* ── Header ────────────────────────────────────── */
-.header {
+/* The room below the navbar - the same frame as the Projects section */
+.inner {
+  position: absolute;
+  left: clamp(1.5rem, 4vw, 3.5rem);
+  right: clamp(1.5rem, 4vw, 3.5rem);
+  top: 10.5vh;
+  bottom: 4vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: clamp(1rem, 2.8vh, 2rem);
+}
+
+/* ─── Heading row ───────────────────────────────────────── */
+.head {
+  display: flex;
+  align-items: flex-end;
   justify-content: space-between;
-  padding: clamp(4rem, 7vh, 5rem) clamp(1.5rem, 5vw, 4.5rem) 0;
+  gap: 2rem;
   flex-shrink: 0;
 }
 
-.label {
-  font-size: var(--text-small);
+.kicker {
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-on-dark);
+  margin: 0 0 0.4rem;
 }
 
-.labelRight {
-  font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.2);
-  font-family: var(--font-geist-mono), monospace;
+.title {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0;
 }
 
-/* ── Timeline area ─────────────────────────────── */
-.timeline {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 clamp(1.5rem, 5vw, 4.5rem) clamp(2rem, 5vh, 4rem);
-  overflow: visible;
-}
-
-/* Relative wrapper for absolute snake line */
-.timelineBody {
-  position: relative;
-}
-
-/* ── Snake line ─────────────────────────────────── */
-.snakeLine {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 26px;           /* center of 52px dot */
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--accent) 6%,
-    rgba(var(--accent-rgb), 0.55) 50%,
-    rgba(var(--accent-rgb), 0.2) 94%,
-    transparent 100%
-  );
-  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.28);
-  transform-origin: left center;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ── Entries row ────────────────────────────────── */
-.entries {
+/* Years + companies, value above its label */
+.stats {
   display: flex;
   gap: clamp(1.5rem, 3vw, 3rem);
-  align-items: flex-start;
-  position: relative;
-  z-index: 1;
+  margin: 0;
 }
 
-.entry {
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35rem;
+  padding-left: 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.stat dd {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.stat dt {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ─── Body: the box the layout is fitted to ─────────────── */
+.body {
   flex: 1;
-  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-}
-
-/* ── Numbered dot ───────────────────────────────── */
-.dot {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #0c0c0c;
-  border: 2px solid var(--accent);
-  display: flex;
-  align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 2;
-  box-shadow:
-    0 0 0 6px rgba(var(--accent-rgb), 0.05),
-    0 0 22px rgba(var(--accent-rgb), 0.1);
 }
 
-/* Vertical connector - dot → card */
-.dot::after {
+.layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.34fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 4rem);
+  align-items: start;
+}
+
+/* ─── Timeline (a vertical tab list) ────────────────────── */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.3rem;
+  width: 100%;
+  padding: 0.95rem 1rem 0.95rem 0;
+  border: 0;
+  border-radius: 0.9rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.35s ease;
+}
+
+/* Connector from this role's node down to the next one */
+.stop:not(:last-child)::before {
   content: '';
   position: absolute;
-  top: calc(100% + 2px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 2px;
-  height: clamp(1rem, 2.5vh, 2rem);
-  background: linear-gradient(to bottom, rgba(var(--accent-rgb), 0.6), transparent);
+  left: calc(0.6875rem - 0.5px);
+  top: 1.8rem;
+  bottom: calc(-0.4rem - 1.8rem);
+  width: 1px;
+  background: rgba(var(--accent-rgb), 0.35);
 }
 
-.dotNum {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--accent);
-  font-family: var(--font-geist-mono), monospace;
-  letter-spacing: 0.06em;
+.stop:hover {
+  background: rgba(255, 255, 255, 0.03);
 }
 
-/* ── Card content ───────────────────────────────── */
-.card {
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding-top: clamp(1rem, 2.5vh, 2rem);
+.stop[data-active='true'] {
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.16), rgba(var(--accent-rgb), 0) 85%);
 }
 
-.cardHead {
+.stop:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 2px;
+}
+
+.node {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  align-self: start;
+  position: relative;
+  z-index: 1;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.11rem;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  background: #08080b;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.node::after {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.7);
+  transition: background 0.35s ease, transform 0.35s ease;
+}
+
+.stop[data-active='true'] .node {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.14), 0 0 22px rgba(var(--accent-rgb), 0.6);
+}
+
+.stop[data-active='true'] .node::after {
+  background: #fff;
+  transform: scale(1.35);
+}
+
+.stopTop {
+  grid-column: 2;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.6rem;
   min-width: 0;
 }
 
-.period {
-  font-size: var(--text-small);
-  font-weight: 700;
-  color: var(--accent);
+.stopPeriod {
   font-family: var(--font-geist-mono), monospace;
-  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: rgba(165, 180, 252, 0.75);
   white-space: nowrap;
 }
 
-.typeTag {
-  font-size: var(--text-small);
+.stop[data-active='true'] .stopPeriod {
+  color: var(--accent-on-dark);
+}
+
+/* "Now" on the current role */
+.now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.38);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 0.1rem 0.38rem;
-  border-radius: 3px;
-  white-space: nowrap;
+  color: var(--status-available);
 }
 
-.location {
-  font-size: var(--text-small);
-  color: rgba(255, 255, 255, 0.2);
-  font-weight: 500;
+.nowDot {
+  position: relative;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--status-available);
+}
+
+/* The pulse: a copy of the dot that grows and fades. Scale and opacity
+   only, so it runs on the GPU and never repaints the page. */
+.nowDot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--status-available);
+  animation: nowPulse 2s ease-out infinite;
+}
+
+@keyframes nowPulse {
+  0%        { transform: scale(1);   opacity: 0.55; }
+  70%, 100% { transform: scale(3.6); opacity: 0; }
+}
+
+.stopCompany {
+  grid-column: 2;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.55);
+  transition: color 0.35s ease;
+}
+
+.stop:hover .stopCompany { color: rgba(255, 255, 255, 0.8); }
+.stop[data-active='true'] .stopCompany { color: #fff; }
+
+/* Short name: only in the tab row (below 1024 px) */
+.stopShort {
+  display: none;
+}
+
+.stopRole {
+  grid-column: 2;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ─── Detail panels: stacked in one grid cell ───────────── */
+.panels {
+  display: grid;
+  min-width: 0;
+}
+
+.panel {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+  visibility: hidden;
+  overflow: hidden;
+  container-type: inline-size;
+  padding: clamp(1.5rem, 2.6vw, 2.6rem);
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012));
+}
+
+.panel[data-active='true'] {
+  visibility: visible;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 3px;
+}
+
+/* The role's start year, large and faint in the corner */
+.yearMark {
+  position: absolute;
+  right: -0.05em;
+  bottom: -0.22em;
+  z-index: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(7rem, 13vw, 13rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Content and facts side by side; one column when the panel is narrow */
+.panelGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
+  grid-template-areas:
+    'head  facts'
+    'main  facts';
+  column-gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  row-gap: clamp(1rem, 2.4vh, 1.6rem);
+}
+
+.panelHead {
+  grid-area: head;
+  min-width: 0;
 }
 
 .company {
-  font-size: clamp(1.1rem, 2vw, 1.9rem);
-  font-weight: 900;
-  color: #fff;
-  letter-spacing: -0.025em;
-  line-height: 1.0;
-  margin: 0.1rem 0 0;
-  text-transform: uppercase;
-  overflow-wrap: break-word;
-  word-break: break-word;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.8rem, 3vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  margin: 0;
 }
 
 .role {
-  font-size: var(--text-small);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.32);
-  margin: 0;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  margin: 0.55rem 0 0;
+  font-size: clamp(0.85rem, 1vw, 0.95rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent-on-dark);
 }
 
-/* ── Bullets ────────────────────────────────────── */
-.bullets {
-  list-style: none;
-  padding: 0.1rem 0 0 0.75rem;
-  margin: 0;
+/* Facts column: dates, place, stack (its divider only as tall as it is) */
+.facts {
+  grid-area: facts;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding-left: clamp(1.25rem, 2vw, 2rem);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 0;
+}
+
+.when {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  border-left: 2px solid rgba(var(--accent-rgb), 0.2);
-  min-width: 0;
-  overflow: hidden;
-  max-height: 5rem; /* GSAP expands on hover */
 }
 
-.bullet {
-  font-size: var(--text-body);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.44);
-  flex-shrink: 0;
-}
-
-/* ── Tech stack ─────────────────────────────────── */
-.stack {
+/* The dates, with the "Now" badge beside them on the current role */
+.range {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 0.2rem;
-}
-
-.tag {
-  font-size: var(--text-small);
-  font-weight: 600;
-  padding: 0.14rem 0.4rem;
-  border-radius: 3px;
-  background: rgba(var(--accent-rgb), 0.07);
-  color: rgba(var(--accent-rgb), 0.8);
-  border: 1px solid rgba(var(--accent-rgb), 0.16);
-  letter-spacing: 0.04em;
+  gap: 0.35rem 0.7rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  color: var(--accent-on-dark);
   white-space: nowrap;
 }
 
-/* ── Mobile (≤767px) ────────────────────────────── */
+.length {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.3rem, 1.7vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  min-height: 1.1em;
+}
+
+.where {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.where svg {
+  flex-shrink: 0;
+  color: var(--accent-on-dark);
+}
+
+.dot {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.label {
+  margin: 0 0 0.65rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+.chips li {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 1px solid rgba(165, 180, 252, 0.22);
+  border-radius: 9999px;
+  padding: 0.22rem 0.65rem;
+  white-space: nowrap;
+}
+
+/* A narrow panel (tablets, phones): one column, the facts become a band
+   between the heading and the text. After the base rules, so it wins. */
+@container (max-width: 46rem) {
+  .panelGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'facts'
+      'main';
+  }
+
+  .facts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.5rem;
+    padding: 0.9rem 0;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .stack .label { display: none; }
+}
+
+/* Summary and contributions */
+.main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.lead {
+  margin: 0 0 clamp(1.1rem, 2.6vh, 1.75rem);
+  max-width: 64ch;
+  font-size: clamp(1rem, 1.25vw, 1.16rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 1.2vh, 0.8rem);
+  margin: 0;
+  padding: 0;
+  max-width: 72ch;
+}
+
+.point {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: clamp(0.88rem, 1vw, 0.98rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.point::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.78em;
+  width: 0.55rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* Numbers and outcomes inside a contribution */
+.hl {
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(transparent 60%, rgba(var(--accent-rgb), 0.38) 60%);
+  padding: 0 0.1em;
+}
+
+/* ─── Switching roles: the new panel's parts rise in turn ─ */
+.panel [data-rise] {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.panel[data-active='true'] [data-rise] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s ease calc(var(--i, 0) * 55ms),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 55ms);
+}
+
+.panel .yearMark {
+  opacity: 0;
+  transform: translateX(6%);
+}
+
+.panel[data-active='true'] .yearMark {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ─── Short laptop screens ──────────────────────────────── */
+@media (min-width: 768px) and (max-height: 760px) {
+  .stop  { padding-top: 0.7rem; padding-bottom: 0.7rem; }
+  .stop:not(:last-child)::before { top: 1.55rem; bottom: calc(-0.4rem - 1.55rem); }
+}
+
+/* ─── Below 1024 px: the timeline becomes a row of tabs ─── */
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .rail {
+    flex-direction: row;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rail::-webkit-scrollbar { display: none; }
+
+  .stop {
+    flex: 0 0 auto;
+    width: auto;
+    grid-template-columns: auto;
+    row-gap: 0.25rem;
+    padding: 0.65rem 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .stop:not(:last-child)::before { display: none; }
+
+  .stop[data-active='true'] {
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: rgba(165, 180, 252, 0.45);
+  }
+
+  .node,
+  .stopCompany,
+  .stopRole { display: none; }
+
+  .stopTop,
+  .stopShort { grid-column: 1; }
+
+  .stopShort {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .stop[data-active='true'] .stopShort { color: #fff; }
+}
+
+/* ─── Phones: every role in one tall timeline, page scroll ─
+   No tabs and no inner scroll box: the section grows to fit all the
+   roles and the page scrolls through them like any article. */
 @media (max-width: 767px) {
-  .header {
-    padding: 3.5rem clamp(1rem, 4vw, 1.5rem) 0;
+  .section {
+    height: auto;
+    min-height: 100svh;
   }
 
-  .timeline {
-    justify-content: flex-start;
-    padding-top: 1.2rem;
-    padding-left: 1rem;
-    padding-right: 1rem;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  .snakeLine { display: none; }
-
-  .entries {
-    flex-direction: column;
+  /* Back in the flow, so the section is as tall as what it holds */
+  .inner {
+    position: relative;
+    inset: auto;
+    padding: 4.4rem 1.1rem 2.5rem;
     gap: 1.5rem;
   }
 
-  .entry {
-    flex-direction: row;
-    align-items: flex-start;
+  .head {
+    align-items: flex-end;
     gap: 0.75rem;
   }
 
-  .dot {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
+  .kicker { margin-bottom: 0.25rem; }
+  .title  { font-size: 1.85rem; }
+
+  .stats { gap: 0.9rem; }
+  .stat  { padding-left: 0.65rem; gap: 0.25rem; }
+  .stat dd { font-size: 1.35rem; }
+  .stat dt { font-size: 0.56rem; letter-spacing: 0.1em; }
+
+  /* Plain blocks: nothing is fitted or centred on a phone */
+  .body,
+  .layout {
+    display: block;
   }
 
-  .dot::after { display: none; }
+  /* The timeline: a line down the left, one node per role */
+  .roles {
+    position: relative;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0 0 0 1.6rem;
+  }
 
-  .card { padding-top: 0; }
+  .roles::before {
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(
+      to bottom,
+      rgba(var(--accent-rgb), 0.7),
+      rgba(var(--accent-rgb), 0.15)
+    );
+  }
 
-  .company  { font-size: 1.1rem; }
-  .bullets  { max-height: none; overflow: visible; }
-  .bullet   { font-size: 0.88rem; }
-  .stack    { display: none; }
+  .roleItem {
+    position: relative;
+  }
+
+  /* The node sits on the line, level with the company name */
+  .roleNode {
+    position: absolute;
+    left: calc(-1.6rem + 0.4rem + 1px);
+    top: 1.55rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: #08080b;
+    border: 2px solid var(--accent-on-dark);
+  }
+
+  /* The current role: a filled, glowing node */
+  .roleNodeNow {
+    background: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.25), 0 0 14px rgba(var(--accent-rgb), 0.6);
+  }
+
+  /* Every role card is shown - no tab hides any of them */
+  .roleItem .panel {
+    visibility: visible;
+    padding: 1.25rem 1.1rem 1.4rem;
+    border-radius: 1.1rem;
+  }
+
+  .yearMark { font-size: 6rem; }
+  .company  { font-size: 1.6rem; }
 }
 
-/* ── Tablet (768–1023px) ────────────────────────── */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .header   { padding-top: clamp(1.5rem, 5vh, 3rem); }
-  .company  { font-size: 1.3rem; }
-  .entries  { gap: 1.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .nowDot::after { animation: none; opacity: 0; }
+
+  .panel [data-rise],
+  .panel .yearMark {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

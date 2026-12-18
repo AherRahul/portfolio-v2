@@ -1,22 +1,165 @@
 {
   "site": {
-    "tagline": "Portfolio 2026"
+    "tagline": "Portfolio 2026",
+    "metaDescription": "Rahul Aher is a Senior Software Engineer, the founder of AlgoInsight and a mentor, with 7+ years building web, enterprise and AI products."
+  },
+  "loader": {
+    "descriptor": "Engineer · Founder · Teacher",
+    "soundNote": "A 10-second hello, with sound"
+  },
+  "intro": {
+    "ctaLabel": "View projects",
+    "captionsLabel": "Captions",
+    "captions": [
+      { "start": 0.0, "end": 1.95, "text": "Hello, I'm Rahul Aher," },
+      { "start": 1.95, "end": 3.55, "text": "a results-driven software engineer" },
+      { "start": 3.55, "end": 5.2,  "text": "with 7+ years of experience" },
+      { "start": 5.2,  "end": 7.1,  "text": "building scalable, high-performance web" },
+      { "start": 7.1,  "end": 10.0, "text": "and enterprise applications across the JavaScript ecosystem." }
+    ]
+  },
+  "algoinsight": {
+    "eyebrow": "01 · What I'm building",
+    "name": "AlgoInsight",
+    "url": "https://algoinsight.io",
+    "urlLabel": "algoinsight.io",
+    "headline": "AI-powered interview prep for software engineers.",
+    "headlineHighlight": "AI-powered",
+    "purposeLabel": "Why I built it",
+    "purpose": "Interview prep is scattered across videos, problem lists and blog posts, and nobody tells you what to do next or how you actually did. So I built one place for all of it: courses that teach the material, a problem library to practise it, and AI that guides you, interviews you out loud and scores you the way a real panel would.",
+    "aiLabel": "Where the AI helps",
+    "ai": [
+      { "icon": "mentor", "title": "AI Mentor", "text": "Knows your progress, scores and weak spots, and always gives you a clear next step." },
+      { "icon": "plan", "title": "Prep Planner", "text": "Turns your role, weekly hours and interview date into a day-by-day plan that adjusts as you go." },
+      { "icon": "interview", "title": "4 AI mock interviews", "text": "DSA, system design, behavioral and technical rounds, with follow-up questions and a scorecard." },
+      { "icon": "review", "title": "AI review", "text": "A code review on every DSA solution, and a scored review of your resume against a job." }
+    ],
+    "stats": [
+      { "value": "30+", "label": "Courses" },
+      { "value": "690+", "label": "Video lessons" },
+      { "value": "640+", "label": "DSA problems" },
+      { "value": "4", "label": "AI interview portals" }
+    ],
+    "stackLabel": "Built with",
+    "stack": [
+      { "group": "Frontend", "items": ["React", "TypeScript", "Vite", "Tailwind CSS", "Three.js"] },
+      { "group": "Backend", "items": ["Node.js", "Express", "MongoDB", "Redis"] },
+      { "group": "AI", "items": ["Claude API", "ElevenLabs voice"] }
+    ],
+    "ctaLabel": "Visit AlgoInsight",
+    "videoLabel": "Watch on YouTube",
+    "screenshotAlt": "The AlgoInsight home page"
+  },
+  "projects": {
+    "kicker": "Projects",
+    "title": "What I build",
+    "lede": "AlgoInsight, the platform I founded. AI products for creators, analysts and public leaders. And scroll-driven web stories told in 3D.",
+    "metrics": { "live": "Products & projects", "ai": "AI products", "tech": "Technologies" },
+    "openLabel": "Open project",
+    "demoLabel": "Request a demo",
+    "demoSubject": "Demo request: ",
+    "stackLabel": "Stack",
+    "featuresLabel": "What it does",
+    "groups": {
+      "flagship": { "label": "Flagship", "title": "The product I founded", "note": "Designed, built and run by me." },
+      "ai": { "label": "AI products", "title": "AI products", "note": "Built with LLMs, agents and generative media." },
+      "creative": { "label": "Creative", "title": "Creative web experiences", "note": "Scroll-driven 3D and motion work." }
+    },
+    "home": {
+      "label": "02 · What else I've built",
+      "title": "Selected work",
+      "note": "Beyond AlgoInsight: AI products and scroll-driven web experiments.",
+      "cta": "View all projects",
+      "open": "Open project",
+      "details": "View details",
+      "prev": "Previous project",
+      "next": "Next project",
+      "dot": "Show project"
+    },
+    "covers": {
+      "chart": { "question": "Which region grew fastest last quarter?", "insightValue": "+18%", "insight": "West, led by new accounts" },
+      "video": { "caption": "How a CDN makes video fast", "badge": "Script · Voice · Edit", "thumb": "CDN in 60s" },
+      "card": { "kicker": "Together with their families", "names": "Aarav & Meera", "date": "14 February · Pune" },
+      "agent": { "live": "Live briefing", "feed": ["Budget debate: key points", "Flood relief update", "Opposition statement, summarised"], "doc": "Speech draft" }
+    }
   },
   "hero": {
-    "taglineHighlight": "experiences",
+    "taglineHighlight": "AI products",
     "freelanceNote": "Available for freelance & full-time opportunities.",
     "availableLabel": "Available for work",
+    "greeting": "Hi, I'm",
+    "ctaLabel": "View projects",
+    "facts": {
+      "current": "Currently",
+      "experience": "Experience",
+      "experienceSuffix": "years in software",
+      "location": "Based in",
+      "openTo": "Open to",
+      "openToValue": "Full-time & freelance"
+    },
+    "journeyLabel": "Career journey",
+    "stackLabel": "Core stack",
+    "stack": [
+      "React.js",
+      "Vue.js",
+      "Next.js",
+      "Node.js",
+      "TypeScript",
+      "Java",
+      "Spring Boot",
+      "Microservices",
+      "AWS",
+      "LLM integration"
+    ],
     "pills": ["AI Architect", "Full-Stack Engineer", "AI Development", "Microservices"],
     "specialistStat": { "value": "AI + Full Stack", "label": "Specialist" }
   },
   "interstitial": {
-    "availabilityLabel": "Availability",
+    "kicker": "05 · Work with me",
+    "remoteLabel": "Remote",
     "basedInLabel": "Based in",
-    "statLabels": ["Years\nexperience", "Projects\ndelivered", "Companies\nworked at"]
+    "howLabel": "How I work",
+    "callLabel": "Set up a call",
+    "callSubject": "Let's set up a call",
+    "callBody": "Hi Rahul,\n\nI'd like to set up a call about:\n\nA few times that work for me:\n",
+    "emailLabel": "Email me",
+    "continueLabel": "Continue"
+  },
+  "publications": {
+    "kicker": "04 · What I write and teach",
+    "title": "Publications",
+    "watermark": "WRITING"
+  },
+  "presence": {
+    "kicker": "Digital presence",
+    "title": "Where I teach and share",
+    "algoinsightLabel": "AlgoInsight",
+    "teachLabel": "Teaching on AlgoInsight",
+    "findMeLabel": "Find me on",
+    "articlesStatLabel": "Articles",
+    "asOfLabel": "Public counts as of",
+    "articlesLabel": "More on AlgoInsight",
+    "articlesCountLabel": "articles",
+    "articlesAllLabel": "See all",
+    "mentorKicker": "Mentor & teacher",
+    "mentorTitle": "A teacher at heart",
+    "mentorText": "I mentor CDAC students as they start their tech careers, and I teach in the open on YouTube, Instagram and through 100+ articles on AlgoInsight."
+  },
+  "experience": {
+    "kicker": "03 · Where I've worked",
+    "title": "The teams I've built with",
+    "yearsLabel": "Years in software",
+    "companiesLabel": "Companies",
+    "currentLabel": "Now",
+    "timelineLabel": "Career timeline",
+    "contributionsLabel": "Key contributions",
+    "stackLabel": "Stack"
   },
   "footer": {
-    "eyebrow": "Available for collaborations",
-    "ctaLines": ["Crafting modern", "digital products", "that feel"],
-    "ctaAccent": "alive."
+    "eyebrow": "06 · Say hello",
+    "ctaLines": ["Have an idea", "worth building?", "Let's make it"],
+    "ctaAccent": "real.",
+    "talkLabel": "Let's talk",
+    "signoff": ["Designed & built", "in Mumbai, India."]
   }
 }
