@@ -12,11 +12,11 @@
     "detailed": "AI & Full-Stack Engineer · Founder, AlgoInsight · Mentor & Teacher"
   },
   "location": {
-    "based": "India",
+    "based": "Mumbai, India",
     "availability": "Worldwide"
   },
   "available": true,
-  "bio": "For 7+ years I've built web and enterprise software: Vue and React front ends, Node.js and Spring Boot services and, more recently, LLM features inside production products. Alongside my day job I founded AlgoInsight, an AI interview-prep platform, and I mentor CDAC students as they start their tech careers.",
+  "bio": "For 7+ years I've built financial and market-data platforms, from Microsoft Advisor Workstation, used by about 180,000 advisors, to leading a React rebuild of 6 legacy products. I build AI into production too: plain-language search and charts, and an LLM chatbot on Amazon Bedrock. On the side I founded AlgoInsight, an AI interview-prep platform with 15K active users, and I mentor CDAC students.",
   "stats": [
     {
       "value": "7+",
@@ -32,23 +32,24 @@
     }
   ],
   "skills": [
-    "AI Architect",
-    "AI Development",
-    "AI Specialist",
-    "Full-Stack Engineer",
-    "Vue.js",
+    "Java",
+    "Spring Boot",
     "React.js",
     "Next.js",
+    "Vue.js",
+    "Angular",
     "Node.js",
-    "Spring Boot",
     "Microservices",
-    "AWS Cloud",
-    "System Design"
+    "System Design",
+    "Generative AI",
+    "LLM Integration",
+    "Amazon Bedrock",
+    "AWS"
   ],
   "experience": [
     {
       "id": 1,
-      "role": "Senior Software Engineer",
+      "role": "Senior Software Development Engineer",
       "company": "Zema Global Data Corporation",
       "companyShort": "ZEMA GLOBAL",
       "type": "Full-time",
@@ -56,19 +57,19 @@
       "period": "Nov 2025",
       "periodEnd": "Present",
       "bullets": [
-        "Every legacy Vue.js product is being rebuilt in React. I'm redesigning the component strategy, state management and UI architecture so the suite can keep growing.",
-        "Adding and extending Spring Boot APIs wherever the legacy data layer needs a bridge to the new React front end.",
-        "Owning delivery end to end: requirement analysis, architecture, development, QA alignment and production deployment.",
-        "My product knowledge carries over from Morningstar and EPAM to ZEMA, which lets me make big architecture calls with zero client-facing disruption."
+        "Leading the migration of 6 legacy Vue.js products (500+ screens) to React, and redesigning the component, state-management and Spring Boot API layers.",
+        "The new platform is faster and scales further, with zero client-facing disruption, and new clients now onboard straight onto it.",
+        "Built AI-powered NLP data visualization and NLP-based global search, so users reach insights in plain language instead of filtering and building charts by hand.",
+        "Built AI-driven workflows to create and manage multiple data pipelines, with fewer manual steps for users and a product roadmap now built around AI."
       ],
-      "desc": "I'm leading the move of the whole ZEMA product suite from Vue.js to React, and building the Spring Boot APIs the new screens need.",
+      "desc": "I'm leading the move of ZEMA's whole product suite from Vue.js to React, and building the AI features that let users explore market data in plain language.",
       "tech": [
         "React.js",
         "Vue.js",
         "Spring Boot",
         "TypeScript",
-        "Node.js",
-        "Microservices"
+        "Generative AI",
+        "NLP"
       ]
     },
     {
@@ -81,18 +82,19 @@
       "period": "Oct 2024",
       "periodEnd": "Oct 2025",
       "bullets": [
-        "Built multiple projects end to end as the sole full-stack developer, and shipped them to production on schedule.",
-        "Reviewed the team's code, with feedback that kept standards up and helped work ship sooner.",
-        "Ran technical interviews for entry- to mid-level candidates and helped build a strong engineering team.",
-        "Worked directly with founders so technical decisions matched business goals, across complex admin portals and enterprise applications."
+        "Built a monitoring dashboard showing every client workflow and its state, plus workflow notifications, a JavaScript formula engine, reports and data catalogs.",
+        "Clients made faster, better-informed decisions with it, and the work earned a Performance Champion Award.",
+        "Built an AI chatbot on Amazon Bedrock that answers user questions, retrieves data and flags missing data, which cut manual data work for users.",
+        "Ran technical interviews for candidates from entry level to 4 years of experience, and reviewed the team's code, for stronger hires and more maintainable code."
       ],
-      "desc": "The only full-stack developer on several enterprise projects. I built them, reviewed code, interviewed candidates and worked directly with founders.",
+      "desc": "I grew the Workflow platform clients use to run their data, from a live view of every workflow to an AI chatbot on Amazon Bedrock, and helped hire the team.",
       "tech": [
+        "JavaScript",
         "React.js",
         "Node.js",
-        "JavaScript",
-        "REST APIs",
-        "TypeScript"
+        "Amazon Bedrock",
+        "Generative AI",
+        "REST APIs"
       ]
     },
     {
@@ -104,20 +106,26 @@
       "location": "Mumbai, India",
       "period": "Oct 2021",
       "periodEnd": "Oct 2024",
-      "bullets": [
-        "Built REST APIs with Spring MVC, Hibernate and JPA, and set up a microservices architecture that made the system more modular, faster and easier to maintain.",
-        "Automated critical workflows with the Quartz job scheduler, which cut manual intervention by 90%.",
-        "Led the migration of legacy projects to Vue.js, giving users faster, more modern interfaces.",
-        "Hardened apps against SQL injection and XSS, added autoscaling, worker optimisation and New Relic monitoring, and migrated critical infrastructure with zero downtime."
+      "titles": [
+        { "role": "Senior Software Engineer", "period": "Jan 2023", "periodEnd": "Oct 2024" },
+        { "role": "Software Engineer", "period": "Oct 2021", "periodEnd": "Dec 2022" }
       ],
-      "desc": "Three years of Java microservices and REST APIs. I cut manual work by 90% with scheduled jobs, moved legacy UIs to Vue.js and hardened enterprise apps against attack.",
+      "bullets": [
+        "Moved the Workflow application, which every client uses to process market data through custom formulas, to Vue.js, with new Node.js REST APIs and extended Java APIs.",
+        "Automated critical recurring tasks with Quartz Scheduler, cutting manual operational work by 90%, and built Spring MVC, Hibernate and JPA microservices hardened against SQL injection and XSS.",
+        "Built an incident tracker and owned the team's UI design system, earning a SPOT Award for each.",
+        "Moved the publisher-list scheduler to Vue.js with faster APIs behind it, and built user management and reporting that tracks user activity and license expirations.",
+        "Migrated critical infrastructure and data with zero downtime, added autoscaling, worker optimisation and New Relic observability, and led the team through major production incidents."
+      ],
+      "desc": "Three years on market-data tools, promoted from Software Engineer to Senior. I moved legacy apps to Vue.js, cut manual operations by 90% and kept the platform reliable.",
       "tech": [
         "Java",
-        "Spring",
+        "Spring MVC",
         "Hibernate",
         "Vue.js",
-        "Microservices",
-        "AWS"
+        "Node.js",
+        "Quartz",
+        "New Relic"
       ]
     },
     {
@@ -129,18 +137,25 @@
       "location": "Mumbai, India",
       "period": "Sep 2019",
       "periodEnd": "Oct 2021",
-      "bullets": [
-        "Built end-to-end components for Microsoft Advisor Workstation, the financial research, management and reporting platform that roughly 180,000 advisors use.",
-        "Worked full stack across Angular, Node.js and AWS services, writing standardised, optimised code for multiple products.",
-        "Delivered complex, time-critical applications from scratch under Agile delivery, and fixed critical production bugs along the way."
+      "titles": [
+        { "role": "Software Developer", "period": "Sep 2020", "periodEnd": "Oct 2021" },
+        { "role": "Associate Software Developer", "period": "Mar 2020", "periodEnd": "Aug 2020" },
+        { "role": "Trainee Software Developer", "period": "Sep 2019", "periodEnd": "Feb 2020" }
       ],
-      "desc": "Where I started: full-stack developer on Microsoft Advisor Workstation, a fintech platform used by about 180,000 advisors, across Angular, Node.js and AWS.",
+      "bullets": [
+        "Delivered all 3 phases of Microsoft Advisor Workstation, a financial research, management and reporting platform used by about 180,000 advisors, in Angular, Java and SQL.",
+        "Built its first full-stack components when development kicked off, which earned the Team Impact Award (Q2 2020).",
+        "Delivered 5+ end-to-end Angular solutions, gathered requirements directly from clients, and integrated AWS services such as Amazon S3, with XML and JSON data exchange.",
+        "Started with an intensive 6-month training program in JavaScript, Node.js, SQL and HTML, built reusable template screens and client workflows, and earned the Rockstar Rookie Award (Q1 2020)."
+      ],
+      "desc": "Where I started: trainee to software developer in a year, building Microsoft Advisor Workstation, a financial platform used by about 180,000 advisors.",
       "tech": [
         "Angular",
-        "Node.js",
-        "AWS",
-        "JavaScript",
-        "REST APIs"
+        "AngularJS",
+        "Java",
+        "SQL",
+        "Amazon S3",
+        "Node.js"
       ]
     }
   ],
@@ -388,7 +403,7 @@
     "callUrl": "",
     "timezone": "IST, UTC+5:30",
     "openTo": [
-      "Full-time senior & lead engineering roles",
+      "Full-time Staff Engineer & Tech Lead roles",
       "Freelance product builds - web & AI",
       "Mentoring engineers starting out"
     ],
