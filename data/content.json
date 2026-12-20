@@ -1,7 +1,7 @@
 {
   "site": {
     "tagline": "Portfolio 2026",
-    "metaDescription": "Rahul Aher is a Senior Software Engineer, the founder of AlgoInsight and a mentor, with 7+ years building web, enterprise and AI products."
+    "metaDescription": "Rahul Aher is a Senior Software Engineer, the founder of AlgoInsight and a mentor, with 7+ years building financial and market-data platforms and AI features in production."
   },
   "loader": {
     "descriptor": "Engineer · Founder · Teacher",
@@ -35,10 +35,10 @@
       { "icon": "review", "title": "AI review", "text": "A code review on every DSA solution, and a scored review of your resume against a job." }
     ],
     "stats": [
+      { "value": "15K", "label": "Active users" },
       { "value": "30+", "label": "Courses" },
       { "value": "690+", "label": "Video lessons" },
-      { "value": "640+", "label": "DSA problems" },
-      { "value": "4", "label": "AI interview portals" }
+      { "value": "640+", "label": "DSA problems" }
     ],
     "stackLabel": "Built with",
     "stack": [
@@ -100,16 +100,18 @@
     "journeyLabel": "Career journey",
     "stackLabel": "Core stack",
     "stack": [
-      "React.js",
-      "Vue.js",
-      "Next.js",
-      "Node.js",
-      "TypeScript",
       "Java",
       "Spring Boot",
+      "React.js",
+      "Next.js",
+      "Vue.js",
+      "Angular",
+      "Node.js",
+      "TypeScript",
       "Microservices",
       "AWS",
-      "LLM integration"
+      "LLM integration",
+      "Amazon Bedrock"
     ],
     "pills": ["AI Architect", "Full-Stack Engineer", "AI Development", "Microservices"],
     "specialistStat": { "value": "AI + Full Stack", "label": "Specialist" }
@@ -153,6 +155,7 @@
     "currentLabel": "Now",
     "timelineLabel": "Career timeline",
     "contributionsLabel": "Key contributions",
+    "titlesLabel": "Promotions",
     "stackLabel": "Stack"
   },
   "footer": {

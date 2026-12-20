@@ -13,7 +13,8 @@ import styles from '@/styles/sections/WorkExperienceSection.module.css'
 // ── Work Experience ───────────────────────────────────────────
 // From 768 px up: a career timeline on the left (newest first) and one
 // detail panel on the right for the selected role - summary, every
-// contribution in full, stack, dates and time spent. Below 1024 px the
+// contribution in full, stack, dates, time spent and, where there were
+// any, the promotions within that company. Below 1024 px the
 // timeline turns into a row of tabs above the panel.
 // Phones: every role in full, one after another down a timeline. The page
 // scrolls natively there, so the section is as tall as it needs to be.
@@ -69,9 +70,14 @@ function useCurrentMonth() {
 }
 
 // ── Highlights ────────────────────────────────────────────────
-// Hard numbers and "zero ..." outcomes in a contribution get emphasis:
-// "90%", "180,000", "zero downtime". The data stays plain text.
-const HIGHLIGHT = /(\d[\d,.]*\s?%|\d{1,3}(?:,\d{3})+|zero [\w-]+(?: [\w-]+)?(?=[.,;]|$))/gi
+// Hard numbers, "zero ..." outcomes and awards in a contribution get
+// emphasis: "90%", "180,000", "zero downtime", "SPOT Award",
+// "Team Impact Award (Q2 2020)". The data stays plain text.
+// An award is its capitalised words before "Award", so write "a SPOT
+// Award", never "The SPOT Award" (a capital "The" would join the name).
+// Case-sensitive on purpose: with the i flag, [A-Z] would take the
+// lowercase words before an award too.
+const HIGHLIGHT = /(\d[\d,.]*\s?%|\d{1,3}(?:,\d{3})+|[Zz]ero [\w-]+(?: [\w-]+)?(?=[.,;]|$)|(?:[A-Z][\w-]* )+Award(?: \(Q\d \d{4}\))?)/g
 
 function withHighlights(text) {
   return text.split(HIGHLIGHT).map((part, i) =>
@@ -117,7 +123,21 @@ function RoleDetails({ exp, nowMonth }) {
             <span className={styles.dot} aria-hidden>·</span>
             <span>{exp.type}</span>
           </p>
-          <div data-rise style={{ '--i': 3 }} className={styles.stack}>
+          {/* Promotions within the company, newest first (optional) */}
+          {exp.titles?.length > 1 && (
+            <div data-rise style={{ '--i': 3 }} className={styles.titles}>
+              <h4 className={styles.label}>{COPY.titlesLabel}</h4>
+              <ol className={styles.titleList}>
+                {exp.titles.map((t) => (
+                  <li key={t.role} className={styles.titleItem}>
+                    <span className={styles.titleRole}>{t.role}</span>
+                    <span className={styles.titlePeriod}>{t.period} - {t.periodEnd}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          <div data-rise style={{ '--i': 4 }} className={styles.stack}>
             <h4 className={styles.label}>{COPY.stackLabel}</h4>
             <ul className={styles.chips}>
               {exp.tech.map((t) => <li key={t}>{t}</li>)}
