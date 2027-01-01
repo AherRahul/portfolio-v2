@@ -370,8 +370,12 @@
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.75);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  color: rgba(255, 255, 255, 0.8);
+  /* A dark pill, so the number reads on light screenshots too */
+  padding: 0.18rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(5, 5, 5, 0.55);
+  backdrop-filter: blur(8px);
   transition: color 0.3s ease;
 }
 

@@ -468,6 +468,89 @@
   margin-top: auto;
 }
 
+/* A project's links: the main button, then smaller ones beside it.
+   The stack chips above keep the gap (.cardBody .chips). */
+.cardBody .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.cardBody .actions .action {
+  margin-top: 0;
+}
+
+.linkPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.linkPill svg {
+  flex-shrink: 0;
+  font-size: 0.95rem;
+}
+
+.linkPill:hover {
+  border-color: var(--accent-on-dark);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.linkPill:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 3px;
+}
+
+/* The play mark on a cover that opens a video */
+.play {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: rgba(5, 5, 5, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 1.05rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: background 0.2s ease, scale 0.2s ease;
+}
+
+/* The triangle's weight sits left of its box: nudge it to look centred */
+.play svg {
+  margin-left: 0.2rem;
+}
+
+.card:hover .play,
+.cardMedia:focus-visible .play {
+  background: var(--accent);
+  scale: 1.08;
+}
+
+.cardMedia:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 3px;
+}
+
 .cardBody .chips {
   margin-bottom: 1.25rem;
 }
