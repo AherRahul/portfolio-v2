@@ -162,25 +162,69 @@
   "projects": [
     {
       "id": 10,
-      "slug": "ai-data-dashboard",
+      "slug": "askboard",
       "category": "ai",
-      "title": "AI Data Dashboard",
-      "subtitle": "Ask your data in plain English",
+      "title": "Askboard",
+      "subtitle": "Ask your business data in plain words",
       "type": "AI Analytics",
-      "cover": "chart",
-      "link": "/projects#ai-data-dashboard",
+      "image": "/assets/project-askboard.webp",
+      "link": "/projects#askboard",
+      "links": [
+        { "type": "video", "label": "Watch the 3-minute tour", "href": "https://youtu.be/uc54_xUPLPg" },
+        { "type": "repo", "label": "Code on GitHub", "href": "https://github.com/AherRahul/askboard" },
+        { "type": "video", "label": "Full tour (41 min)", "href": "https://youtu.be/4Yv9j8JMqvQ" },
+        { "type": "video", "label": "How we built it", "href": "https://youtu.be/aqYa_iZ7-OA" },
+        { "type": "video", "label": "14 feature walkthroughs", "href": "https://www.youtube.com/playlist?list=PLFPcA55g39BU" }
+      ],
+      "tech": [
+        "React",
+        "FastAPI",
+        "Claude API",
+        "PostgreSQL",
+        "DuckDB",
+        "Redis",
+        "Celery",
+        "ECharts",
+        "MCP",
+        "Docker"
+      ],
+      "desc": "A data visualisation and business intelligence platform. A team connects its databases, apps and files, asks questions in plain words, SQL or Python, turns the answers into charts and live boards, and shares them, with each person seeing only the rows they are allowed to see.",
+      "highlights": [
+        "Ask AI on Claude: the answer, its chart and the query behind it",
+        "11 databases, app connectors and file uploads; 35 chart types",
+        "Boards shared by link, PDF, embed or on a TV screen",
+        "Row and column access rules, an audit trail and two-step sign-in",
+        "An MCP server for Claude, ChatGPT and Gemini"
+      ]
+    },
+    {
+      "id": 12,
+      "slug": "invitation-studio",
+      "category": "ai",
+      "title": "Invitation Studio",
+      "subtitle": "One sentence in, three invitation cards out",
+      "type": "AI Design Tool",
+      "image": "/assets/project-invitation-studio.webp",
+      "link": "/projects#invitation-studio",
+      "links": [
+        { "type": "video", "label": "Watch how we built it", "href": "https://youtu.be/GvRCtSnxf9Y" },
+        { "type": "repo", "label": "Code on GitHub", "href": "https://github.com/AherRahul/invitation-studio" }
+      ],
       "tech": [
         "Next.js",
-        "Node.js",
-        "PostgreSQL",
+        "TypeScript",
         "Claude API",
-        "D3.js"
+        "Canvas",
+        "libSQL",
+        "Playwright"
       ],
-      "desc": "A data visualization dashboard with natural language built in. Connect a dataset, ask a question the way you would ask an analyst, and get the right chart with the reasoning behind it.",
+      "desc": "Describe a party in one sentence and Claude designs three invitation cards. Change anything by hand, then print the card, download it, or send it as a link that counts the replies.",
       "highlights": [
-        "Plain-English questions turned into queries and charts",
-        "Dashboards that build and arrange themselves",
-        "Written insights that explain what changed and why"
+        "Start from 85 designs, one sentence or your own picture",
+        "Every word, drawing, photo and colour stays editable",
+        "Print, or download as PNG, JPG, PDF, GIF or MP4",
+        "A guest page with RSVP, headcount, map and calendar links",
+        "Works without AI: a sentence is matched with catalogue designs"
       ]
     },
     {
@@ -205,28 +249,6 @@
         "Character, animation or own-face video styles",
         "Brand kit applied to every frame",
         "Thumbnail, title and post description generated"
-      ]
-    },
-    {
-      "id": 12,
-      "slug": "ai-invitation-studio",
-      "category": "ai",
-      "title": "AI Invitation Studio",
-      "subtitle": "Invitation cards and videos, made with AI",
-      "type": "AI Design Tool",
-      "cover": "card",
-      "link": "/projects#ai-invitation-studio",
-      "tech": [
-        "Next.js",
-        "Canvas editor",
-        "Claude API",
-        "Image and video generation"
-      ],
-      "desc": "Describe the occasion and get invitation cards and short invitation videos designed by AI, then change anything by hand. Full customisation, with no template lock-in.",
-      "highlights": [
-        "Cards and videos from a short description",
-        "Free-hand editor for every element",
-        "Ready to share on WhatsApp and social"
       ]
     },
     {

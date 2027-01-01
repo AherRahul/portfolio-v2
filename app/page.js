@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from '@/lib/gsap'
 import Navbar from '@/components/ui/Navbar'
 import VideoIntro from '@/components/sections/VideoIntro'
@@ -24,7 +24,12 @@ export default function Home() {
   const tweenRef = useRef(null)
   const [showLoader, setShowLoader] = useState(true)
 
-  useEffect(() => {
+  // The page itself never scrolls here (<main> does). A layout effect, so that
+  // leaving the page unlocks it BEFORE the next page mounts: Next.js scrolls to
+  // a link's #hash (the home project cards open /projects#askboard and so on)
+  // as the next page mounts, and a normal effect's cleanup runs after that,
+  // when the locked page has already refused the scroll.
+  useLayoutEffect(() => {
     document.documentElement.classList.add('home-scroll-locked')
     document.body.classList.add('home-scroll-locked')
 

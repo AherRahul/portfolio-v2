@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { FaArrowLeft, FaArrowRight, FaGithub, FaPlay, FaYoutube } from "react-icons/fa";
 import { FiCheck, FiExternalLink, FiMail } from "react-icons/fi";
 
 import ProjectCover from "@/components/ui/ProjectCover";
+import { hasOwnPage } from "@/lib/projects";
 import profile from "@/data/profile.json";
 import content from "@/data/content.json";
 import styles from "@/styles/projects/projects.module.css";
@@ -31,10 +32,16 @@ function GroupHeading({ id, index }) {
   );
 }
 
-// A project with its own page opens it. The AI products have no public page,
-// so their button asks for a demo by email instead.
-function ProjectAction({ project }) {
-  if (project.image) {
+// The icon for each kind of link in a project's "links" (profile.json)
+const LINK_ICONS = { video: FaYoutube, repo: FaGithub };
+
+// The buttons at the foot of a card, the first that applies:
+//   a page of its own  "Open project" (the creative pieces)
+//   "links"            the first link is the main button, the rest sit beside
+//                      it as smaller ones (videos on YouTube, code on GitHub)
+//   neither            "Request a demo" by email (the AI products not yet public)
+function ProjectActions({ project }) {
+  if (hasOwnPage(project)) {
     return (
       <Link href={project.link} className={styles.action}>
         <span>{COPY.openLabel}</span>
@@ -42,6 +49,29 @@ function ProjectAction({ project }) {
       </Link>
     );
   }
+
+  if (project.links?.length) {
+    const [main, ...more] = project.links;
+    const MainIcon = LINK_ICONS[main.type];
+    return (
+      <div className={styles.actions}>
+        <a href={main.href} target="_blank" rel="noopener noreferrer" className={styles.action}>
+          {MainIcon && <MainIcon aria-hidden />}
+          <span>{main.label}</span>
+        </a>
+        {more.map((link) => {
+          const Icon = LINK_ICONS[link.type];
+          return (
+            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={styles.linkPill}>
+              {Icon && <Icon aria-hidden />}
+              <span>{link.label}</span>
+            </a>
+          );
+        })}
+      </div>
+    );
+  }
+
   const subject = encodeURIComponent(COPY.demoSubject + project.title);
   return (
     <a href={`mailto:${profile.email}?subject=${subject}`} className={styles.action}>
@@ -51,8 +81,11 @@ function ProjectAction({ project }) {
   );
 }
 
+// The picture at the top of a card opens what its main button opens: the
+// project's own page, or its first video (with a play mark on it).
 function ProjectCard({ project }) {
-  const hasPage = Boolean(project.image);
+  const hasPage = hasOwnPage(project);
+  const video = !hasPage && project.links?.find((link) => link.type === "video");
   const cover = <ProjectCover project={project} sizes="(max-width: 760px) 100vw, 50vw" />;
   return (
     <article id={project.slug} className={styles.card}>
@@ -61,6 +94,18 @@ function ProjectCard({ project }) {
           {cover}
           <span className={styles.cardType}>{project.type}</span>
         </Link>
+      ) : video ? (
+        <a
+          href={video.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.cardMedia}
+          aria-label={`${project.title}: ${video.label}`}
+        >
+          {cover}
+          <span className={styles.cardType}>{project.type}</span>
+          <span className={styles.play} aria-hidden><FaPlay /></span>
+        </a>
       ) : (
         <div className={styles.cardMedia}>
           {cover}
@@ -89,7 +134,7 @@ function ProjectCard({ project }) {
           {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
         </ul>
 
-        <ProjectAction project={project} />
+        <ProjectActions project={project} />
       </div>
     </article>
   );

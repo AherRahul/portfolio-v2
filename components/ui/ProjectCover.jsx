@@ -6,9 +6,9 @@ import styles from '@/styles/ui/ProjectCover.module.css'
 
 // ── Project cover ─────────────────────────────────────────────
 // The picture at the top of a project card, on the home page and on /projects.
-// A project with an "image" in profile.json shows that image. The AI products
-// have no screenshots, so they name a "cover" instead (chart, video, card,
-// agent) and get a small drawn mock of the product. The mock's text lives in
+// A project with an "image" in profile.json shows that image (a screenshot).
+// A project with no screenshot yet names a "cover" instead (chart, video,
+// card, agent) and gets a small drawn mock of the product. The mock's text lives in
 // content.json under projects.covers. It is decoration, so screen readers skip it.
 //
 // The cover fills its parent (position: absolute; inset: 0), so the parent

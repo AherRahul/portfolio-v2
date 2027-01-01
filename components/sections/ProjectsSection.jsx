@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { FiArrowUpRight, FiArrowLeft, FiArrowRight } from 'react-icons/fi'
 import { gsap } from '@/lib/gsap'
 import ProjectCover from '@/components/ui/ProjectCover'
+import { hasOwnPage } from '@/lib/projects'
 import { STEPS, watchSection } from '@/lib/sections'
 
 import profile from '@/data/profile.json'
@@ -383,7 +384,7 @@ export default function ProjectsSection() {
                     {project.tech.slice(0, CHIPS_ON_CARD).map(tech => <li key={tech}>{tech}</li>)}
                   </ul>
                   <span className={styles.cta}>
-                    {project.image ? COPY.open : COPY.details} <FiArrowUpRight aria-hidden />
+                    {hasOwnPage(project) ? COPY.open : COPY.details} <FiArrowUpRight aria-hidden />
                   </span>
                 </div>
 
